@@ -1,0 +1,152 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Link, router } from 'expo-router';
+import { useState } from 'react';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { AuthTextField } from '@/components/AuthTextField';
+import { useAuth } from '@/context/AuthContext';
+import { colors, radius, spacing, typography } from '@/constants/theme';
+import { getAuthErrorMessage } from '@/lib/authErrors';
+import { routes } from '@/lib/routes';
+
+export default function LoginScreen() {
+  const { signIn, firebaseReady } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleLogin() {
+    setError('');
+    if (!email.trim() || !password) {
+      setError('Enter your email and password.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await signIn(email, password);
+      router.replace(routes.home);
+    } catch (e) {
+      setError(getAuthErrorMessage(e));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <SafeAreaView style={styles.safe}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          <View style={styles.brand}>
+            <Ionicons name="car-sport" size={48} color={colors.primary} />
+            <Text style={styles.appName}>InfoMakina</Text>
+            <Text style={styles.tagline}>Transportation & engine encyclopedia</Text>
+          </View>
+
+          {!firebaseReady && (
+            <View style={styles.banner}>
+              <Text style={styles.bannerText}>
+                Firebase is not configured. Browse as a guest or add keys in config/firebase.ts
+              </Text>
+              <Pressable onPress={() => router.replace(routes.home)} style={styles.guestButton}>
+                <Text style={styles.guestButtonText}>Continue as guest</Text>
+              </Pressable>
+            </View>
+          )}
+
+          <AuthTextField
+            label="Email"
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+            autoComplete="email"
+          />
+          <AuthTextField
+            label="Password"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoComplete="password"
+          />
+
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+
+          <Pressable
+            style={[styles.primaryButton, submitting && styles.buttonDisabled]}
+            onPress={handleLogin}
+            disabled={submitting || !firebaseReady}
+          >
+            {submitting ? (
+              <ActivityIndicator color={colors.text} />
+            ) : (
+              <Text style={styles.primaryButtonText}>Sign In</Text>
+            )}
+          </Pressable>
+
+          <Link href={routes.forgotPassword} asChild>
+            <Pressable style={styles.link}>
+              <Text style={styles.linkText}>Forgot password?</Text>
+            </Pressable>
+          </Link>
+
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>New to InfoMakina?</Text>
+            <Link href={routes.register} asChild>
+              <Pressable>
+                <Text style={styles.linkText}> Create account</Text>
+              </Pressable>
+            </Link>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.background },
+  flex: { flex: 1 },
+  scroll: { padding: spacing.lg, flexGrow: 1, justifyContent: 'center' },
+  brand: { alignItems: 'center', marginBottom: spacing.xl },
+  appName: { ...typography.title, color: colors.text, marginTop: spacing.md },
+  tagline: { ...typography.caption, color: colors.textSecondary, marginTop: spacing.xs },
+  banner: {
+    backgroundColor: colors.surfaceElevated,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginBottom: spacing.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  bannerText: { ...typography.caption, color: colors.textSecondary, marginBottom: spacing.sm },
+  guestButton: {
+    alignSelf: 'flex-start',
+    paddingVertical: spacing.xs,
+  },
+  guestButtonText: { color: colors.accent, fontWeight: '600' },
+  error: { color: colors.primary, marginBottom: spacing.md, ...typography.caption },
+  primaryButton: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+  },
+  buttonDisabled: { opacity: 0.7 },
+  primaryButtonText: { ...typography.subheading, color: colors.text },
+  link: { alignItems: 'center', marginTop: spacing.md },
+  linkText: { color: colors.accent, fontWeight: '600' },
+  footer: { flexDirection: 'row', justifyContent: 'center', marginTop: spacing.xl },
+  footerText: { color: colors.textSecondary },
+});

@@ -1,0 +1,147 @@
+import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
+import { ContentImage, contentImageStyles } from '@/components/ContentImage';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { colors, radius, spacing, typography } from '@/constants/theme';
+import type { ContentItem } from '@/types';
+
+type InfoCardProps = {
+  item: ContentItem;
+  onPress: () => void;
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
+  compact?: boolean;
+};
+
+const typeLabels: Record<ContentItem['type'], string> = {
+  vehicle: 'Vehicle',
+  engine: 'Engine',
+  part: 'Component',
+};
+
+export function InfoCard({
+  item,
+  onPress,
+  isFavorite,
+  onToggleFavorite,
+  compact,
+}: InfoCardProps) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.card, compact && styles.cardCompact, pressed && styles.pressed]}
+    >
+      <ContentImage
+        uri={item.imageUrl}
+        style={[contentImageStyles.fill, styles.image, compact && styles.imageCompact]}
+      />
+      <LinearGradient colors={['transparent', 'rgba(13,15,18,0.95)']} style={styles.gradient} />
+      {onToggleFavorite && (
+        <Pressable
+          onPress={(e) => {
+            e.stopPropagation?.();
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            onToggleFavorite();
+          }}
+          style={styles.favoriteButton}
+          hitSlop={8}
+        >
+          <Ionicons
+            name={isFavorite ? 'heart' : 'heart-outline'}
+            size={22}
+            color={isFavorite ? colors.primary : colors.text}
+          />
+        </Pressable>
+      )}
+      <View style={styles.content}>
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>{typeLabels[item.type]}</Text>
+        </View>
+        <Text style={styles.title} numberOfLines={compact ? 1 : 2}>
+          {item.title}
+        </Text>
+        <Text style={styles.subtitle} numberOfLines={1}>
+          {item.subtitle}
+        </Text>
+        {item.tags[0] ? (
+          <Text style={styles.tagHint} numberOfLines={1}>
+            #{item.tags[0]}
+          </Text>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    borderRadius: radius.lg,
+    overflow: 'hidden',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    minHeight: 220,
+  },
+  cardCompact: {
+    minHeight: 160,
+    flex: 1,
+  },
+  pressed: {
+    opacity: 0.92,
+    transform: [{ scale: 0.98 }],
+  },
+  image: {
+    ...StyleSheet.absoluteFillObject,
+    height: '100%',
+    backgroundColor: colors.surfaceElevated,
+  },
+  imageCompact: {
+    height: '100%',
+  },
+  gradient: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  favoriteButton: {
+    position: 'absolute',
+    top: spacing.sm,
+    right: spacing.sm,
+    backgroundColor: colors.overlay,
+    borderRadius: radius.full,
+    padding: spacing.sm,
+  },
+  content: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    padding: spacing.md,
+    marginTop: 'auto',
+  },
+  badge: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.primary,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: radius.sm,
+    marginBottom: spacing.xs,
+  },
+  badgeText: {
+    ...typography.label,
+    color: colors.text,
+    textTransform: 'uppercase',
+  },
+  title: {
+    ...typography.subheading,
+    color: colors.text,
+  },
+  subtitle: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  tagHint: {
+    ...typography.label,
+    color: colors.accent,
+    marginTop: 4,
+    opacity: 0.9,
+  },
+});

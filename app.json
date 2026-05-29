@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "InfoMekanik",
-    "slug": "InfoMekanik",
+    "name": "InfoMakina",
+    "slug": "InfoMakina",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -33,9 +33,9 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff",
+          "backgroundColor": "#0D0F12",
           "dark": {
-            "backgroundColor": "#000000"
+            "backgroundColor": "#0D0F12"
           }
         }
       ]

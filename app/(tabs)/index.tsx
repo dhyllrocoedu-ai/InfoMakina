@@ -1,98 +1,142 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { HorizontalCardRow } from '@/components/HorizontalCardRow';
+import { QuickExploreCard } from '@/components/QuickExploreCard';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { SectionHeader } from '@/components/SectionHeader';
+import { TriviaCard } from '@/components/TriviaCard';
+import { useFavorites } from '@/context/FavoritesContext';
+import { colors, spacing, typography } from '@/constants/theme';
+import {
+  getExploreStats,
+  getItemsForHomeSection,
+  getRandomTrivia,
+  getTotalContentCount,
+  homeSections,
+} from '@/data/content';
+import { routes } from '@/lib/routes';
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const [refreshing, setRefreshing] = useState(false);
+  const [dailyTrivia, setDailyTrivia] = useState(getRandomTrivia);
+  const exploreStats = useMemo(() => getExploreStats(), []);
+  const totalCount = getTotalContentCount();
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const onRefresh = useCallback(() => {
+    setRefreshing(true);
+    setDailyTrivia(getRandomTrivia());
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setTimeout(() => setRefreshing(false), 600);
+  }, []);
+
+  function navigateToBrowse(type: 'vehicle' | 'engine' | 'part') {
+    router.push({ pathname: '/(tabs)/browse', params: { type } } as never);
+  }
+
+  function openDetail(id: string) {
+    router.push(routes.detail(id));
+  }
+
+  function toggleFav(id: string) {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    toggleFavorite(id);
+  }
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
+        }
+      >
+        <ScreenHeader
+          title="InfoMakina"
+          subtitle="Explore vehicles, engines, and transportation worldwide"
+        />
+        <Text style={styles.catalogBadge}>{totalCount} items in catalog — pull down to refresh</Text>
+
+        <SectionHeader title="Quick explore" />
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.exploreRow}
+          nestedScrollEnabled
+        >
+          {exploreStats.map((stat) => (
+            <QuickExploreCard
+              key={stat.id}
+              label={stat.label}
+              icon={stat.icon}
+              count={stat.count}
+              onPress={() => navigateToBrowse(stat.type)}
+            />
+          ))}
+        </ScrollView>
+
+        {dailyTrivia ? (
+          <>
+            <SectionHeader title="Daily trivia" />
+            <View style={styles.triviaWrap}>
+              <TriviaCard
+                trivia={dailyTrivia.trivia}
+                onReveal={() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)}
+              />
+            </View>
+          </>
+        ) : null}
+
+        {homeSections.map((section) => {
+          const limit = section.id === 'featured' ? 8 : 6;
+          const items = getItemsForHomeSection(section, limit);
+          if (!items.length) return null;
+
+          const isFeatured = section.id === 'featured';
+
+          return (
+            <View key={section.id}>
+              <SectionHeader
+                title={section.title}
+                onSeeAll={() =>
+                  router.push(
+                    section.type
+                      ? ({ pathname: '/(tabs)/browse', params: { type: section.type } } as never)
+                      : ({ pathname: '/(tabs)/browse' } as never),
+                  )
+                }
+              />
+              <HorizontalCardRow
+                items={items}
+                cardWidth={isFeatured ? 280 : 200}
+                compact={!isFeatured}
+                onPressItem={openDetail}
+                isFavorite={isFavorite}
+                onToggleFavorite={toggleFav}
+              />
+            </View>
+          );
+        })}
+
+        <View style={styles.bottomPad} />
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  safe: { flex: 1, backgroundColor: colors.background },
+  catalogBadge: {
+    ...typography.caption,
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginBottom: spacing.sm,
+    paddingHorizontal: spacing.md,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
+  exploreRow: { paddingHorizontal: spacing.md, paddingBottom: spacing.sm },
+  triviaWrap: { paddingHorizontal: spacing.md },
+  bottomPad: { height: spacing.xl },
 });
