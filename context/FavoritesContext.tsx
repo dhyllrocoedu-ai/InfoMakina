@@ -1,3 +1,5 @@
+import { useAuth } from '@/context/AuthContext';
+import { getUserFavorites, setUserFavorites, toggleFavoriteItem } from '@/lib/firestore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   createContext,
@@ -8,7 +10,6 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { useAuth } from '@/context/AuthContext';
 
 const STORAGE_KEY = '@infomakina/favorites';
 
@@ -36,12 +37,27 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     async function load() {
       setLoading(true);
       try {
-        const raw = await AsyncStorage.getItem(storageKeyForUser(user?.uid ?? null));
-        if (!cancelled) {
-          setFavorites(raw ? (JSON.parse(raw) as string[]) : []);
+        // Authenticated users: load from Firestore
+        if (user?.uid) {
+          const firestoreFavs = await getUserFavorites(user.uid);
+          if (!cancelled) {
+            setFavorites(firestoreFavs);
+            // Also cache locally for offline access
+            await AsyncStorage.setItem(storageKeyForUser(user.uid), JSON.stringify(firestoreFavs));
+          }
+        } else {
+          // Guest users: load from AsyncStorage
+          const raw = await AsyncStorage.getItem(storageKeyForUser(null));
+          if (!cancelled) {
+            setFavorites(raw ? (JSON.parse(raw) as string[]) : []);
+          }
         }
       } catch {
-        if (!cancelled) setFavorites([]);
+        if (!cancelled) {
+          // Fallback to local storage on error
+          const raw = await AsyncStorage.getItem(storageKeyForUser(user?.uid ?? null));
+          setFavorites(raw ? (JSON.parse(raw) as string[]) : []);
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -56,7 +72,16 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
   const persist = useCallback(
     async (next: string[]) => {
       setFavorites(next);
+      // Always cache locally for offline access
       await AsyncStorage.setItem(storageKeyForUser(user?.uid ?? null), JSON.stringify(next));
+      // Sync to Firestore for authenticated users
+      if (user?.uid) {
+        try {
+          await setUserFavorites(user.uid, next);
+        } catch {
+          // Firestore sync failed, but local cache is updated
+        }
+      }
     },
     [user?.uid],
   );
@@ -68,9 +93,21 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
       const next = favorites.includes(id)
         ? favorites.filter((f) => f !== id)
         : [...favorites, id];
-      await persist(next);
+
+      // Optimistic update
+      setFavorites(next);
+      await AsyncStorage.setItem(storageKeyForUser(user?.uid ?? null), JSON.stringify(next));
+
+      // Sync to Firestore for authenticated users
+      if (user?.uid) {
+        try {
+          await toggleFavoriteItem(user.uid, id);
+        } catch {
+          // Firestore sync failed, but local state is updated
+        }
+      }
     },
-    [favorites, persist],
+    [favorites, user?.uid],
   );
 
   const value = useMemo(

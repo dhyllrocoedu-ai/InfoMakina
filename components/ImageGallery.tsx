@@ -1,10 +1,10 @@
 import { ContentImage } from '@/components/ContentImage';
+import { colors, radius, spacing } from '@/constants/theme';
 import { useState } from 'react';
 import { Dimensions, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { colors, radius, spacing } from '@/constants/theme';
 
 type ImageGalleryProps = {
-  images: string[];
+  images: (string | number)[];
   keyPrefix?: string;
   height?: number;
 };

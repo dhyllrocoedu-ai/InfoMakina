@@ -1,4 +1,4 @@
-import { gallery, img } from '@/data/images';
+import { galleryPexels, pexels } from '@/data/images';
 import type { ContentItem } from '@/types';
 
 export const vehicleItems: ContentItem[] = [
@@ -9,8 +9,8 @@ export const vehicleItems: ContentItem[] = [
     subtitle: 'Full-Size Pickup · United States',
     description:
       'America\'s best-selling truck for decades, the F-150 balances towing capacity, payload, and everyday usability with turbocharged and hybrid powertrains.',
-    imageUrl: img('1533478036869-ba0eac59104e'),
-    gallery: gallery('1580274451373-1b5c5482a975', '1533478036869-ba0eac59104e'),
+    imageUrl: pexels(2102587),
+    gallery: galleryPexels(2102587, 1545743),
     category: 'trucks',
     region: 'americas',
     brand: 'Ford',
@@ -40,8 +40,8 @@ export const vehicleItems: ContentItem[] = [
     subtitle: 'Luxury SUV · United Kingdom',
     description:
       'The Range Rover Sport blends off-road capability with luxury refinement, using advanced air suspension and terrain response systems.',
-    imageUrl: img('1519641471654-76cecb7c7b7e'),
-    gallery: gallery('1519641471654-76cecb7c7b7e', '1552513507-88aa2dfa7fb6'),
+    imageUrl: pexels(3802508),
+    gallery: galleryPexels(3802508, 1592382),
     category: 'suvs',
     region: 'europe',
     brand: 'Land Rover',
@@ -66,8 +66,8 @@ export const vehicleItems: ContentItem[] = [
     subtitle: 'City Bus · United Kingdom',
     description:
       'Iconic red double-deckers have served London for over a century, evolving from open platforms to modern hybrid and electric fleets.',
-    imageUrl: img('1544629907-80a29c7524aa'),
-    gallery: gallery('1544629907-80a29c7524aa', '1474309907732-efabfc981970'),
+    imageUrl: pexels(631522),
+    gallery: galleryPexels(631522, 120049),
     category: 'buses',
     region: 'europe',
     brand: 'Transport for London',
@@ -94,8 +94,8 @@ export const vehicleItems: ContentItem[] = [
     subtitle: 'Wide-Body Airliner · United States',
     description:
       'The 787 uses composite materials for lighter weight and fuel efficiency, with larger windows and higher cabin pressure for passenger comfort.',
-    imageUrl: img('1436491865332-7a61a109cc05'),
-    gallery: gallery('1436491865332-7a61a109cc05', '1540962351504-496deda266b7'),
+    imageUrl: pexels(3807277),
+    gallery: galleryPexels(3807277, 1035108),
     category: 'aircraft',
     region: 'americas',
     brand: 'Boeing',
@@ -123,8 +123,8 @@ export const vehicleItems: ContentItem[] = [
     subtitle: 'Main Battle Tank · United States',
     description:
       'The M1 Abrams is a gas-turbine powered main battle tank known for composite armor, fire control systems, and battlefield mobility.',
-    imageUrl: img('1617788138017-80ad40651399'),
-    gallery: gallery('1617788138017-80ad40651399', '1581092160562-40aa08e78837'),
+    imageUrl: pexels(17712986),
+    gallery: galleryPexels(17712986, 17712987),
     category: 'military',
     region: 'americas',
     brand: 'General Dynamics',
@@ -148,8 +148,8 @@ export const vehicleItems: ContentItem[] = [
     subtitle: 'Hybrid Hatchback · Japan',
     description:
       'The Prius popularized mass-market hybrid technology, combining a gasoline engine with electric motors for exceptional city fuel economy.',
-    imageUrl: img('1593941707882-a382ccf3a666'),
-    gallery: gallery('1593941707882-a382ccf3a666', '1593941707882-a382ccf3a666'),
+    imageUrl: pexels(919073),
+    gallery: galleryPexels(919073, 13065690),
     category: 'hybrid',
     region: 'asia',
     brand: 'Toyota',
@@ -177,8 +177,8 @@ export const vehicleItems: ContentItem[] = [
     subtitle: 'Motor Scooter · Italy',
     description:
       'Born in post-war Italy, the Vespa became a cultural icon with its monocoque frame, enclosed bodywork, and easy urban mobility.',
-    imageUrl: img('1558981806-ec52784c03ab'),
-    gallery: gallery('1558981806-ec52784c03ab', '1568778566212-646a1a2fb88b'),
+    imageUrl: pexels(4489742),
+    gallery: galleryPexels(4489742, 1149835),
     category: 'motorcycles',
     region: 'europe',
     brand: 'Piaggio',
@@ -201,8 +201,8 @@ export const vehicleItems: ContentItem[] = [
     subtitle: 'Supersonic Airliner · UK / France',
     description:
       'Concorde flew at twice the speed of sound, crossing the Atlantic in under four hours before retirement in 2003.',
-    imageUrl: img('1540962351504-496deda266b7'),
-    gallery: gallery('1540962351504-496deda266b7', '1436491865332-7a61a109cc05'),
+    imageUrl: pexels(3807277),
+    gallery: galleryPexels(3807277, 1035108),
     category: 'aircraft',
     region: 'europe',
     brand: 'BAC / Aérospatiale',

@@ -1,10 +1,10 @@
+import { ContentImage, contentImageStyles } from '@/components/ContentImage';
+import { colors, radius, shadows, spacing, typography } from '@/constants/theme';
+import type { ContentItem } from '@/types';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ContentImage, contentImageStyles } from '@/components/ContentImage';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, typography } from '@/constants/theme';
-import type { ContentItem } from '@/types';
 
 type InfoCardProps = {
   item: ContentItem;
@@ -28,10 +28,11 @@ export function InfoCard({
   compact,
 }: InfoCardProps) {
   return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [styles.card, compact && styles.cardCompact, pressed && styles.pressed]}
-    >
+    <View style={[styles.cardWrapper, shadows.md]}>
+      <Pressable
+        onPress={onPress}
+        style={({ pressed }) => [styles.card, compact && styles.cardCompact, pressed && styles.pressed]}
+      >
       <ContentImage
         uri={item.imageUrl}
         style={[contentImageStyles.fill, styles.image, compact && styles.imageCompact]}
@@ -71,10 +72,14 @@ export function InfoCard({
         ) : null}
       </View>
     </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  cardWrapper: {
+    borderRadius: radius.lg,
+  },
   card: {
     borderRadius: radius.lg,
     overflow: 'hidden',

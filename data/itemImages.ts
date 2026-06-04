@@ -1,4 +1,4 @@
-import { galleryPexels, pexels, unsplash } from '@/data/images';
+import { cardGalleries, cardImages, galleryPexels, pexels, unsplash } from '@/data/images';
 import type { ContentItem } from '@/types';
 
 /** Subject-matched photos — each URL tested to return HTTP 200. */
@@ -129,6 +129,24 @@ export const DEFAULT_CONTENT_IMAGE = pexels(170811);
 
 export function applyItemImages(items: ContentItem[]): ContentItem[] {
   return items.map((item) => {
+    // Priority 0: If item already has a local require() image (number), keep it
+    if (typeof item.imageUrl === 'number') {
+      return item;
+    }
+
+    // Priority 1: Use local card images from mapping if available
+    const localImage = cardImages[item.id];
+    const localGallery = cardGalleries[item.id];
+
+    if (localImage) {
+      return {
+        ...item,
+        imageUrl: localImage as number,
+        gallery: localGallery?.length ? (localGallery as number[]) : undefined,
+      };
+    }
+
+    // Priority 2: Fall back to remote URL images
     const photos = ITEM_IMAGES[item.id];
     if (!photos) return item;
 
@@ -144,6 +162,6 @@ export function applyItemImages(items: ContentItem[]): ContentItem[] {
   });
 }
 
-export function getGalleryUrls(item: ContentItem): string[] {
+export function getGalleryUrls(item: ContentItem): (string | number)[] {
   return [...new Set([item.imageUrl, ...(item.gallery ?? [])])];
 }

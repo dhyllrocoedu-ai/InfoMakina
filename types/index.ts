@@ -54,8 +54,8 @@ export interface ContentItem {
   title: string;
   subtitle: string;
   description: string;
-  imageUrl: string;
-  gallery?: string[];
+  imageUrl: string | number;
+  gallery?: (string | number)[];
   category: string;
   region?: Region;
   brand?: string;

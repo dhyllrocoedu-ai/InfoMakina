@@ -1,4 +1,4 @@
-import { gallery, img } from '@/data/images';
+import { galleryPexels, pexels } from '@/data/images';
 import type { ContentItem } from '@/types';
 
 export const engineItems: ContentItem[] = [
@@ -9,8 +9,8 @@ export const engineItems: ContentItem[] = [
     subtitle: 'Diesel · High Pressure Injection',
     description:
       'Common rail systems store fuel at extreme pressure and inject precise amounts per combustion cycle, improving efficiency and reducing noise.',
-    imageUrl: img('1486262715619-67db85f0f4a0'),
-    gallery: gallery('1486262715619-67db85f0f4a0', '1558618666-fcd25c85cd64'),
+    imageUrl: pexels(162553),
+    gallery: galleryPexels(162553, 2587463),
     category: 'diesel',
     region: 'europe',
     brand: 'Bosch / Delphi',
@@ -35,8 +35,8 @@ export const engineItems: ContentItem[] = [
     subtitle: 'Hybrid · Power Split',
     description:
       'Toyota\'s hybrid system uses a planetary gearset to blend gasoline engine and motor power, enabling seamless transitions and regenerative braking.',
-    imageUrl: img('1593941707882-a382ccf3a666'),
-    gallery: gallery('1593941707882-a382ccf3a666', '1486262715619-67db85f0f4a0'),
+    imageUrl: pexels(7947984),
+    gallery: galleryPexels(7947984, 162553),
     category: 'hybrid',
     region: 'asia',
     brand: 'Toyota',
@@ -61,8 +61,8 @@ export const engineItems: ContentItem[] = [
     subtitle: 'Supercharged · Forced Induction',
     description:
       'A supercharger is belt-driven from the crankshaft, delivering instant boost without the lag typical of exhaust-driven turbos.',
-    imageUrl: img('1558618666-fcd25c85cd64'),
-    gallery: gallery('1558618666-fcd25c85cd64', '1621905252507-b354fc9b6b0b'),
+    imageUrl: pexels(3802510),
+    gallery: galleryPexels(3802510, 5178915),
     category: 'supercharged',
     region: 'americas',
     brand: 'GM / Jaguar / Mercedes-AMG',
@@ -86,8 +86,8 @@ export const engineItems: ContentItem[] = [
     subtitle: 'Steam · External Combustion',
     description:
       'Steam engines boil water to produce high-pressure steam that pushes pistons or turbines, powering the Industrial Revolution and early railways.',
-    imageUrl: img('1474309907732-efabfc981970'),
-    gallery: gallery('1474309907732-efabfc981970', '1544629907-80a29c7524aa'),
+    imageUrl: pexels(2101541),
+    gallery: galleryPexels(2101541, 12880129),
     category: 'steam',
     region: 'global',
     specifications: [
@@ -112,8 +112,8 @@ export const engineItems: ContentItem[] = [
     subtitle: 'Electric Motor · Traction',
     description:
       'Modern EVs use compact, high-torque AC motors with inverter control to deliver instant acceleration and regenerative braking.',
-    imageUrl: img('1593941707882-a382ccf3a666'),
-    gallery: gallery('1593941707882-a382ccf3a666', '1560952630-979a3b6d0a81'),
+    imageUrl: pexels(7947984),
+    gallery: galleryPexels(7947984, 3061219),
     category: 'electric',
     region: 'global',
     featured: true,

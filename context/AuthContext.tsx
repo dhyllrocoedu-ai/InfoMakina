@@ -1,8 +1,13 @@
+import { isFirebaseConfigured } from '@/config/firebase';
+import { getFirebaseAuth } from '@/lib/firebase';
+import { saveUserProfile } from '@/lib/firestore';
 import {
   createUserWithEmailAndPassword,
+  GoogleAuthProvider,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   updateProfile,
   User,
@@ -16,14 +21,13 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { isFirebaseConfigured } from '@/config/firebase';
-import { getFirebaseAuth } from '@/lib/firebase';
 
 type AuthContextValue = {
   user: User | null;
   loading: boolean;
   firebaseReady: boolean;
   signIn: (email: string, password: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   register: (email: string, password: string, displayName: string) => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -54,7 +58,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(async (email: string, password: string) => {
     const auth = getFirebaseAuth();
     if (!auth) throw new Error('Firebase is not configured. Add your keys to .env or config/firebase.ts');
-    await signInWithEmailAndPassword(auth, email.trim(), password);
+    const result = await signInWithEmailAndPassword(auth, email.trim(), password);
+    // Save profile to Firestore on login
+    if (result.user) {
+      await saveUserProfile(result.user.uid, {
+        displayName: result.user.displayName || '',
+        email: result.user.email || email,
+        photoURL: result.user.photoURL || undefined,
+      });
+    }
+  }, []);
+
+  const signInWithGoogle = useCallback(async () => {
+    const auth = getFirebaseAuth();
+    if (!auth) throw new Error('Firebase is not configured. Add your keys to .env or config/firebase.ts');
+    const provider = new GoogleAuthProvider();
+    const result = await signInWithPopup(auth, provider);
+    // Save profile to Firestore on Google sign-in
+    if (result.user) {
+      await saveUserProfile(result.user.uid, {
+        displayName: result.user.displayName || '',
+        email: result.user.email || '',
+        photoURL: result.user.photoURL || undefined,
+      });
+    }
   }, []);
 
   const register = useCallback(async (email: string, password: string, displayName: string) => {
@@ -64,6 +91,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (displayName.trim()) {
       await updateProfile(credential.user, { displayName: displayName.trim() });
     }
+    // Save profile to Firestore on registration
+    await saveUserProfile(credential.user.uid, {
+      displayName: displayName.trim(),
+      email: email.trim(),
+    });
   }, []);
 
   const resetPassword = useCallback(async (email: string) => {
@@ -79,8 +111,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, firebaseReady, signIn, register, resetPassword, logout }),
-    [user, loading, firebaseReady, signIn, register, resetPassword, logout],
+    () => ({ user, loading, firebaseReady, signIn, signInWithGoogle, register, resetPassword, logout }),
+    [user, loading, firebaseReady, signIn, signInWithGoogle, register, resetPassword, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

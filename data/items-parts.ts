@@ -1,4 +1,4 @@
-import { gallery, img } from '@/data/images';
+import { galleryPexels, pexels } from '@/data/images';
 import type { ContentItem } from '@/types';
 
 export const partItems: ContentItem[] = [
@@ -9,8 +9,8 @@ export const partItems: ContentItem[] = [
     subtitle: 'Combustion Chamber · Reciprocating',
     description:
       'Pistons transfer combustion force to the connecting rod, withstand extreme heat, and often include rings for sealing and oil control.',
-    imageUrl: img('1558618666-fcd25c85cd64'),
-    gallery: gallery('1558618666-fcd25c85cd64', '1486262715619-67db85f0f4a0'),
+    imageUrl: pexels(8479192),
+    gallery: galleryPexels(8479192, 162553),
     category: 'gasoline',
     featured: true,
     specifications: [
@@ -34,8 +34,8 @@ export const partItems: ContentItem[] = [
     subtitle: 'Valvetrain · Timing',
     description:
       'The camshaft opens and closes intake and exhaust valves in sync with piston position, shaped by lobes that define lift and duration.',
-    imageUrl: img('1486262715619-67db85f0f4a0'),
-    gallery: gallery('1486262715619-67db85f0f4a0', '1558618666-fcd25c85cd64'),
+    imageUrl: pexels(2587463),
+    gallery: galleryPexels(2587463, 8479192),
     category: 'gasoline',
     specifications: [
       { label: 'Drive', value: 'Timing belt / chain / gear' },
@@ -57,8 +57,8 @@ export const partItems: ContentItem[] = [
     subtitle: 'Valvetrain · Breathing',
     description:
       'Intake valves admit air-fuel mixture; exhaust valves release burned gases. Materials must resist heat and seat wear.',
-    imageUrl: img('1621905252507-b354fc9b6b0b'),
-    gallery: gallery('1621905252507-b354fc9b6b0b', '1486262715619-67db85f0f4a0'),
+    imageUrl: pexels(5178915),
+    gallery: galleryPexels(5178915, 2587463),
     category: 'gasoline',
     specifications: [
       { label: 'Intake', value: 'Larger diameter, lower temp' },
@@ -80,8 +80,8 @@ export const partItems: ContentItem[] = [
     subtitle: 'Fuel System · Direct Injection',
     description:
       'Precision injectors spray atomized fuel into the intake port or directly into the combustion chamber for efficient burning.',
-    imageUrl: img('1581092160562-40aa08e78837'),
-    gallery: gallery('1581092160562-40aa08e78837', '1486262715619-67db85f0f4a0'),
+    imageUrl: pexels(162553),
+    gallery: galleryPexels(162553, 5178915),
     category: 'gasoline',
     featured: true,
     specifications: [
@@ -104,8 +104,8 @@ export const partItems: ContentItem[] = [
     subtitle: 'Thermal Management · Liquid Cooled',
     description:
       'Radiators, water pumps, and thermostats maintain optimal engine temperature, preventing overheating and reducing wear.',
-    imageUrl: img('1581091226825-a6a2a5aee158'),
-    gallery: gallery('1581091226825-a6a2a5aee158', '1558618666-fcd25c85cd64'),
+    imageUrl: pexels(7947984),
+    gallery: galleryPexels(7947984, 8479192),
     category: 'gasoline',
     specifications: [
       { label: 'Coolant', value: '50/50 ethylene glycol mix' },
@@ -127,8 +127,8 @@ export const partItems: ContentItem[] = [
     subtitle: 'Drivetrain · Gearbox',
     description:
       'Automatic transmissions use planetary gearsets, clutches, and hydraulic or electronic control to shift without a clutch pedal.',
-    imageUrl: img('1486262715619-67db85f0f4a0'),
-    gallery: gallery('1486262715619-67db85f0f4a0', '1558618666-fcd25c85cd64'),
+    imageUrl: pexels(8479192),
+    gallery: galleryPexels(8479192, 2587463),
     category: 'gasoline',
     specifications: [
       { label: 'Gears', value: '6–10 speeds common' },
@@ -150,8 +150,8 @@ export const partItems: ContentItem[] = [
     subtitle: 'Chassis · Ride & Handling',
     description:
       'Independent suspension lets each wheel move separately, improving comfort and grip compared to solid axles on rough surfaces.',
-    imageUrl: img('1519641471654-76cecb7c7b7e'),
-    gallery: gallery('1519641471654-76cecb7c7b7e', '1552513507-88aa2dfa7fb6'),
+    imageUrl: pexels(2132126),
+    gallery: galleryPexels(2132126, 116675),
     category: 'gasoline',
     specifications: [
       { label: 'Types', value: 'MacPherson / double wishbone / multi-link' },
@@ -173,8 +173,8 @@ export const partItems: ContentItem[] = [
     subtitle: 'Braking · Safety',
     description:
       'Disc brakes use calipers to squeeze pads against a rotor, converting kinetic energy to heat. ABS prevents wheel lockup under hard braking.',
-    imageUrl: img('1552513507-88aa2dfa7fb6'),
-    gallery: gallery('1552513507-88aa2dfa7fb6', '1519641471654-76cecb7c7b7e'),
+    imageUrl: pexels(3802510),
+    gallery: galleryPexels(3802510, 2132126),
     category: 'gasoline',
     featured: true,
     specifications: [

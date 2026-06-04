@@ -1,15 +1,10 @@
-import * as Haptics from 'expo-haptics';
-import { router } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { HorizontalCardRow } from '@/components/HorizontalCardRow';
 import { QuickExploreCard } from '@/components/QuickExploreCard';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SectionHeader } from '@/components/SectionHeader';
 import { TriviaCard } from '@/components/TriviaCard';
+import { colors, layout, spacing, typography } from '@/constants/theme';
 import { useFavorites } from '@/context/FavoritesContext';
-import { colors, spacing, typography } from '@/constants/theme';
 import {
   getExploreStats,
   getItemsForHomeSection,
@@ -18,6 +13,11 @@ import {
   homeSections,
 } from '@/data/content';
 import { routes } from '@/lib/routes';
+import * as Haptics from 'expo-haptics';
+import { router } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
+import { Platform, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function HomeScreen() {
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -50,6 +50,7 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView
         showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
         }
@@ -91,7 +92,7 @@ export default function HomeScreen() {
         ) : null}
 
         {homeSections.map((section) => {
-          const limit = section.id === 'featured' ? 8 : 6;
+          const limit = section.id === 'featured' ? 4 : 3;
           const items = getItemsForHomeSection(section, limit);
           if (!items.length) return null;
 
@@ -129,6 +130,11 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
+  scrollContent: {
+    ...(Platform.OS === 'web'
+      ? { maxWidth: layout.maxContentWidth, width: '100%', alignSelf: 'center' }
+      : {}),
+  },
   catalogBadge: {
     ...typography.caption,
     color: colors.textMuted,

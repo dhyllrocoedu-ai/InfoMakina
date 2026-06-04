@@ -1,4 +1,4 @@
-import { img } from '@/data/images';
+import { pexels } from '@/data/images';
 import { applyItemImages } from '@/data/itemImages';
 import { engineItems } from '@/data/items-engines';
 import { partItems } from '@/data/items-parts';
@@ -13,7 +13,7 @@ const coreItems: ContentItem[] = [
     subtitle: 'Electric Sedan · United States',
     description:
       'The Tesla Model S redefined the electric sedan segment with long-range battery technology, over-the-air updates, and performance that rivals supercars.',
-    imageUrl: img('1560952630-979a3b6d0a81'),
+    imageUrl: pexels(3061219),
     category: 'electric',
     region: 'americas',
     brand: 'Tesla',
@@ -49,7 +49,7 @@ const coreItems: ContentItem[] = [
     subtitle: 'Sports Car · Germany',
     description:
       'Over six decades, the 911 has maintained its rear-engine layout while evolving into one of the most refined sports cars ever built.',
-    imageUrl: img('1503376780353-7e915d9dfa58'),
+    imageUrl: pexels(3802510),
     category: 'cars',
     region: 'europe',
     brand: 'Porsche',
@@ -80,7 +80,7 @@ const coreItems: ContentItem[] = [
     subtitle: 'High-Speed Rail · Japan',
     description:
       'Japan\'s Shinkansen network pioneered dedicated high-speed rail with exceptional punctuality and safety records since 1964.',
-    imageUrl: img('1544629907-80a29c7524aa'),
+    imageUrl: pexels(2101541),
     category: 'trains',
     region: 'asia',
     brand: 'JR Central',
@@ -111,7 +111,7 @@ const coreItems: ContentItem[] = [
     subtitle: 'Gasoline · Pushrod',
     description:
       'Chrysler\'s Hemi engines use hemispherical combustion chambers for efficient breathing and distinctive power delivery in muscle cars and trucks.',
-    imageUrl: img('1486262715619-67db85f0f4a0'),
+    imageUrl: pexels(162553),
     category: 'gasoline',
     region: 'americas',
     featured: true,
@@ -141,7 +141,7 @@ const coreItems: ContentItem[] = [
     subtitle: 'Rotary · Compact',
     description:
       'The rotary engine uses a triangular rotor instead of pistons, producing high power-to-weight ratios with fewer moving parts.',
-    imageUrl: img('1617813486601-72d7e1b9e8b0'),
+    imageUrl: pexels(2587463),
     category: 'rotary',
     region: 'asia',
     brand: 'Mazda',
@@ -171,7 +171,7 @@ const coreItems: ContentItem[] = [
     subtitle: 'Jet Engine · Aviation',
     description:
       'Modern airliners use high-bypass turbofans where most thrust comes from a large fan driven by a gas turbine core, improving fuel efficiency.',
-    imageUrl: img('1436491865332-7a61a109cc05'),
+    imageUrl: pexels(2479408),
     category: 'jet',
     region: 'global',
     brand: 'GE / Rolls-Royce / Pratt & Whitney',
@@ -202,7 +202,7 @@ const coreItems: ContentItem[] = [
     subtitle: 'Forced Induction · Engine Component',
     description:
       'A turbocharger uses exhaust gases to spin a turbine that compresses intake air, increasing power without significantly enlarging engine displacement.',
-    imageUrl: img('1621905252507-b354fc9b6b0b'),
+    imageUrl: pexels(5178915),
     category: 'turbocharged',
     specifications: [
       { label: 'Components', value: 'Turbine, compressor, wastegate' },
@@ -230,7 +230,7 @@ const coreItems: ContentItem[] = [
     subtitle: 'Powertrain · Rotating Assembly',
     description:
       'The crankshaft converts reciprocating piston motion into rotational torque that drives the transmission and wheels.',
-    imageUrl: img('1558618666-fcd25c85cd64'),
+    imageUrl: pexels(8479192),
     category: 'gasoline',
     specifications: [
       { label: 'Material', value: 'Forged steel / cast iron' },
@@ -257,7 +257,7 @@ const coreItems: ContentItem[] = [
     subtitle: 'Motorcycle · United States',
     description:
       'Harley-Davidson cruisers represent American motorcycle culture with V-twin engines, distinctive exhaust note, and touring heritage.',
-    imageUrl: img('1558981403-c5f9899a8ee3'),
+    imageUrl: pexels(1003293),
     category: 'motorcycles',
     region: 'americas',
     brand: 'Harley-Davidson',
@@ -286,7 +286,7 @@ const coreItems: ContentItem[] = [
     subtitle: 'Marine Vessel · Global Trade',
     description:
       'Modern container ships move thousands of TEUs across oceans, forming the backbone of international logistics and commerce.',
-    imageUrl: img('1494419894631-677524b9f303'),
+    imageUrl: pexels(1118873),
     category: 'ships',
     region: 'global',
     specifications: [

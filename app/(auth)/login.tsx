@@ -1,3 +1,8 @@
+import { AuthTextField } from '@/components/AuthTextField';
+import { colors, radius, spacing, typography } from '@/constants/theme';
+import { useAuth } from '@/context/AuthContext';
+import { getAuthErrorMessage } from '@/lib/authErrors';
+import { routes } from '@/lib/routes';
 import { Ionicons } from '@expo/vector-icons';
 import { Link, router } from 'expo-router';
 import { useState } from 'react';
@@ -12,18 +17,14 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AuthTextField } from '@/components/AuthTextField';
-import { useAuth } from '@/context/AuthContext';
-import { colors, radius, spacing, typography } from '@/constants/theme';
-import { getAuthErrorMessage } from '@/lib/authErrors';
-import { routes } from '@/lib/routes';
 
 export default function LoginScreen() {
-  const { signIn, firebaseReady } = useAuth();
+  const { signIn, signInWithGoogle, firebaseReady } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
   async function handleLogin() {
     setError('');
@@ -39,6 +40,19 @@ export default function LoginScreen() {
       setError(getAuthErrorMessage(e));
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleGoogleSignIn() {
+    setError('');
+    setGoogleLoading(true);
+    try {
+      await signInWithGoogle();
+      router.replace(routes.home);
+    } catch (e) {
+      setError(getAuthErrorMessage(e));
+    } finally {
+      setGoogleLoading(false);
     }
   }
 
@@ -77,7 +91,7 @@ export default function LoginScreen() {
             label="Password"
             value={password}
             onChangeText={setPassword}
-            secureTextEntry
+            isPassword
             autoComplete="password"
           />
 
@@ -92,6 +106,27 @@ export default function LoginScreen() {
               <ActivityIndicator color={colors.text} />
             ) : (
               <Text style={styles.primaryButtonText}>Sign In</Text>
+            )}
+          </Pressable>
+
+          <View style={styles.divider}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>or continue with</Text>
+            <View style={styles.dividerLine} />
+          </View>
+
+          <Pressable
+            style={[styles.socialButton, googleLoading && styles.buttonDisabled]}
+            onPress={handleGoogleSignIn}
+            disabled={googleLoading || !firebaseReady}
+          >
+            {googleLoading ? (
+              <ActivityIndicator color={colors.text} />
+            ) : (
+              <View style={styles.socialButtonContent}>
+                <Ionicons name="logo-google" size={20} color="#DB4437" />
+                <Text style={styles.socialButtonText}>Continue with Google</Text>
+              </View>
             )}
           </Pressable>
 
@@ -145,6 +180,38 @@ const styles = StyleSheet.create({
   },
   buttonDisabled: { opacity: 0.7 },
   primaryButtonText: { ...typography.subheading, color: colors.text },
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: spacing.lg,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.border,
+  },
+  dividerText: {
+    ...typography.caption,
+    color: colors.textMuted,
+    paddingHorizontal: spacing.md,
+  },
+  socialButton: {
+    backgroundColor: colors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+  },
+  socialButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  socialButtonText: {
+    ...typography.subheading,
+    color: colors.text,
+  },
   link: { alignItems: 'center', marginTop: spacing.md },
   linkText: { color: colors.accent, fontWeight: '600' },
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: spacing.xl },
