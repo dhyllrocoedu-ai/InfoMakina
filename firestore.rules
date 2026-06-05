@@ -1,0 +1,42 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Users Collection ─────────────────────────────────────────
+    match /users/{userId} {
+      // Users can read/write their own profile
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // ─── OTP Subcollection ──────────────────────────────────────
+      match /otp/{purpose} {
+        // Users can read/write their own OTP documents
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // ─── Sessions Subcollection ─────────────────────────────────
+      match /sessions/{sessionId} {
+        // Users can read/write their own sessions
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // ─── Favorites Collection ─────────────────────────────────────
+    match /favorites/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // ─── Progress Collection ──────────────────────────────────────
+    match /progress/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // ─── Content Collection ───────────────────────────────────────
+    match /content/{document=**} {
+      // Anyone can read content (public data)
+      allow read: if true;
+      // Only authenticated users can write (admin/seed)
+      allow write: if request.auth != null;
+    }
+  }
+}

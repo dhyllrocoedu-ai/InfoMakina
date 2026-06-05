@@ -75,3 +75,98 @@ export interface BrowseCategory {
   type: 'vehicle' | 'engine' | 'region' | 'part';
   filterValue: string;
 }
+
+// ─── Profile Types ───────────────────────────────────────────────
+
+export type AccountVisibility = 'public' | 'private' | 'hidden';
+export type AppTheme = 'light' | 'dark' | 'system';
+export type DateFormat = 'DD/MM/YYYY' | 'MM/DD/YYYY' | 'YYYY-MM-DD';
+export type VerificationStatus = 'verified' | 'pending' | 'unverified';
+
+export interface UserProfile {
+  // Identity & Public Details
+  displayName: string;
+  username: string;
+  firstName: string;
+  lastName: string;
+  bio: string;
+  photoURL?: string;
+  verificationStatus: VerificationStatus;
+
+  // Contact & Account Credentials
+  email: string;
+  emailVerified: boolean;
+  phone?: string;
+  phoneVerified: boolean;
+
+  // Preferences & App Settings
+  theme: AppTheme;
+  language: string;
+  timezone: string;
+  dateFormat: DateFormat;
+  currency: string;
+  metricUnits: boolean;
+
+  // Privacy & Authorization Control
+  visibility: AccountVisibility;
+  allowProfileDiscovery: boolean;
+  showActivityStatus: boolean;
+
+  // Notifications Hub
+  notifications: NotificationPreferences;
+
+  // OAuth Connections
+  connectedAccounts: ConnectedAccount[];
+
+  // Metadata
+  createdAt?: number;
+  updatedAt?: number;
+}
+
+export interface NotificationPreferences {
+  pushEnabled: boolean;
+  emailDigests: boolean;
+  smsAlerts: boolean;
+  marketingUpdates: boolean;
+  transactionalAlerts: boolean;
+  securityAlerts: boolean;
+  contentUpdates: boolean;
+  communityNotifications: boolean;
+}
+
+export interface ConnectedAccount {
+  provider: 'google' | 'apple' | 'facebook' | 'github';
+  connectedAt: number;
+  email?: string;
+  displayName?: string;
+}
+
+export interface ActiveSession {
+  id: string;
+  device: string;
+  platform: string;
+  location: string;
+  ipAddress: string;
+  lastActive: number;
+  isCurrent: boolean;
+}
+
+export interface ProfileUpdatePayload {
+  displayName?: string;
+  username?: string;
+  firstName?: string;
+  lastName?: string;
+  bio?: string;
+  photoURL?: string;
+  phone?: string;
+  theme?: AppTheme;
+  language?: string;
+  timezone?: string;
+  dateFormat?: DateFormat;
+  currency?: string;
+  metricUnits?: boolean;
+  visibility?: AccountVisibility;
+  allowProfileDiscovery?: boolean;
+  showActivityStatus?: boolean;
+  notifications?: Partial<NotificationPreferences>;
+}

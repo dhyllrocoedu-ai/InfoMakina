@@ -74,9 +74,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const result = await signInWithEmailAndPassword(auth, email.trim(), password);
     if (result.user) {
       await saveUserProfile(result.user.uid, {
-        displayName: result.user.displayName || '',
         email: result.user.email || email,
-        photoURL: result.user.photoURL || undefined,
+        ...(result.user.displayName ? { displayName: result.user.displayName } : {}),
+        ...(result.user.photoURL ? { photoURL: result.user.photoURL } : {}),
       });
     }
   }, []);
@@ -137,9 +137,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const userCredential = await signInWithCredential(auth, credential);
 
       await saveUserProfile(userCredential.user.uid, {
-        displayName: userCredential.user.displayName || '',
         email: userCredential.user.email || '',
-        photoURL: userCredential.user.photoURL || undefined,
+        ...(userCredential.user.displayName ? { displayName: userCredential.user.displayName } : {}),
+        ...(userCredential.user.photoURL ? { photoURL: userCredential.user.photoURL } : {}),
       });
     } else if (result.type === 'dismiss') {
       throw new Error('Google Sign-In was cancelled.');
@@ -152,12 +152,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const auth = getFirebaseAuth();
     if (!auth) throw new Error('Firebase is not configured. Add your keys to .env or config/firebase.ts');
     const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
-    if (displayName.trim()) {
-      await updateProfile(credential.user, { displayName: displayName.trim() });
+    const trimmedName = displayName.trim();
+    if (trimmedName) {
+      await updateProfile(credential.user, { displayName: trimmedName });
     }
     await saveUserProfile(credential.user.uid, {
-      displayName: displayName.trim(),
       email: email.trim(),
+      ...(trimmedName ? { displayName: trimmedName } : {}),
     });
   }, []);
 

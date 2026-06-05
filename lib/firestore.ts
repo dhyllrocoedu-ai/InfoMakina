@@ -1,20 +1,28 @@
 import { firebaseConfig, isFirebaseConfigured } from '@/config/firebase';
+import {
+  ActiveSession,
+  ConnectedAccount,
+  NotificationPreferences,
+  ProfileUpdatePayload,
+  UserProfile,
+} from '@/types';
 import { initializeApp } from 'firebase/app';
 import {
-    arrayRemove,
-    arrayUnion,
-    collection,
-    doc,
-    DocumentData,
-    Firestore,
-    getDoc,
-    getDocs,
-    getFirestore,
-    query,
-    serverTimestamp,
-    setDoc,
-    updateDoc,
-    where
+  arrayRemove,
+  arrayUnion,
+  collection,
+  deleteDoc,
+  doc,
+  DocumentData,
+  Firestore,
+  getDoc,
+  getDocs,
+  getFirestore,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
 } from 'firebase/firestore';
 
 let firestoreInstance: Firestore | null = null;
@@ -36,13 +44,46 @@ export const COLLECTIONS = {
   content: 'content',
 } as const;
 
-/** User profile document */
-export interface UserProfileDoc {
-  displayName: string;
-  email: string;
-  photoURL?: string;
-  createdAt: ReturnType<typeof serverTimestamp>;
-  updatedAt: ReturnType<typeof serverTimestamp>;
+/** Default notification preferences */
+export const DEFAULT_NOTIFICATIONS: NotificationPreferences = {
+  pushEnabled: true,
+  emailDigests: false,
+  smsAlerts: false,
+  marketingUpdates: false,
+  transactionalAlerts: true,
+  securityAlerts: true,
+  contentUpdates: true,
+  communityNotifications: false,
+};
+
+/** Default user profile values */
+export function createDefaultProfile(email: string, displayName?: string): UserProfile {
+  return {
+    displayName: displayName || '',
+    username: '',
+    firstName: '',
+    lastName: '',
+    bio: '',
+    photoURL: undefined,
+    verificationStatus: 'unverified',
+    email: email,
+    emailVerified: false,
+    phone: undefined,
+    phoneVerified: false,
+    theme: 'system',
+    language: 'en',
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    dateFormat: 'DD/MM/YYYY',
+    currency: 'USD',
+    metricUnits: true,
+    visibility: 'public',
+    allowProfileDiscovery: true,
+    showActivityStatus: true,
+    notifications: { ...DEFAULT_NOTIFICATIONS },
+    connectedAccounts: [],
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
 }
 
 /** User favorites document */
@@ -63,40 +104,89 @@ export interface UserProgressDoc {
 }
 
 /**
- * Save or update user profile in Firestore
+ * Save or update user profile in Firestore (legacy compat)
+ * Accepts partial data to avoid passing undefined values to Firestore
  */
 export async function saveUserProfile(
   uid: string,
-  data: { displayName: string; email: string; photoURL?: string },
+  data: Partial<{ displayName: string; email: string; photoURL: string }>,
 ): Promise<void> {
   const db = getFirestoreDb();
   if (!db) return;
+
+  // Filter out undefined values — Firestore rejects them
+  const cleanData: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(data)) {
+    if (value !== undefined) {
+      cleanData[key] = value;
+    }
+  }
 
   const userRef = doc(db, COLLECTIONS.users, uid);
   await setDoc(
     userRef,
     {
-      ...data,
-      updatedAt: serverTimestamp(),
+      ...cleanData,
+      updatedAt: Date.now(),
     },
     { merge: true },
   );
 }
 
 /**
- * Get user profile from Firestore
+ * Remove undefined values from an object (Firestore rejects undefined)
  */
-export async function getUserProfile(uid: string): Promise<UserProfileDoc | null> {
+function removeUndefinedValues(obj: Record<string, unknown>): Record<string, unknown> {
+  const clean: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(obj)) {
+    if (value !== undefined) {
+      // Also clean nested objects
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        clean[key] = removeUndefinedValues(value as Record<string, unknown>);
+      } else {
+        clean[key] = value;
+      }
+    }
+  }
+  return clean;
+}
+
+/**
+ * Save full user profile to Firestore
+ */
+export async function saveFullUserProfile(uid: string, profile: UserProfile): Promise<void> {
+  const db = getFirestoreDb();
+  if (!db) return;
+
+  const userRef = doc(db, COLLECTIONS.users, uid);
+  const cleanProfile = removeUndefinedValues(profile as unknown as Record<string, unknown>);
+  await setDoc(userRef, {
+    ...cleanProfile,
+    updatedAt: Date.now(),
+  }, { merge: true });
+}
+
+/**
+ * Get user profile from Firestore (legacy compat)
+ */
+export async function getUserProfile(uid: string): Promise<UserProfile | null> {
   const db = getFirestoreDb();
   if (!db) return null;
 
   const userRef = doc(db, COLLECTIONS.users, uid);
   const snap = await getDoc(userRef);
-  return snap.exists() ? (snap.data() as UserProfileDoc) : null;
+  if (!snap.exists()) return null;
+
+  const data = snap.data();
+  // Merge with defaults for any missing fields
+  return {
+    ...createDefaultProfile(data.email || '', data.displayName),
+    ...data,
+  } as UserProfile;
 }
 
 /**
- * Update user profile
+ * Update user profile (legacy compat)
  */
 export async function updateUserProfile(
   uid: string,
@@ -108,8 +198,148 @@ export async function updateUserProfile(
   const userRef = doc(db, COLLECTIONS.users, uid);
   await updateDoc(userRef, {
     ...data,
-    updatedAt: serverTimestamp(),
+    updatedAt: Date.now(),
   });
+}
+
+/**
+ * Update user profile with extended fields
+ */
+export async function updateFullUserProfile(
+  uid: string,
+  data: ProfileUpdatePayload,
+): Promise<void> {
+  const db = getFirestoreDb();
+  if (!db) return;
+
+  const userRef = doc(db, COLLECTIONS.users, uid);
+  const cleanData = removeUndefinedValues(data as unknown as Record<string, unknown>);
+  await updateDoc(userRef, {
+    ...cleanData,
+    updatedAt: Date.now(),
+  });
+}
+
+/**
+ * Update notification preferences
+ */
+export async function updateNotificationPreferences(
+  uid: string,
+  notifications: Partial<NotificationPreferences>,
+): Promise<void> {
+  const db = getFirestoreDb();
+  if (!db) return;
+
+  const userRef = doc(db, COLLECTIONS.users, uid);
+  const snap = await getDoc(userRef);
+  const current = snap.exists() ? snap.data() : {};
+  const currentNotifications = current.notifications || DEFAULT_NOTIFICATIONS;
+
+  await updateDoc(userRef, {
+    notifications: { ...currentNotifications, ...notifications },
+    updatedAt: Date.now(),
+  });
+}
+
+/**
+ * Add connected account
+ */
+export async function addConnectedAccount(
+  uid: string,
+  account: ConnectedAccount,
+): Promise<void> {
+  const db = getFirestoreDb();
+  if (!db) return;
+
+  const userRef = doc(db, COLLECTIONS.users, uid);
+  const snap = await getDoc(userRef);
+  const current = snap.exists() ? snap.data() : {};
+  const accounts: ConnectedAccount[] = current.connectedAccounts || [];
+
+  // Replace any existing account from same provider
+  const filtered = accounts.filter((a) => a.provider !== account.provider);
+
+  await updateDoc(userRef, {
+    connectedAccounts: [...filtered, account],
+    updatedAt: Date.now(),
+  });
+}
+
+/**
+ * Remove connected account
+ */
+export async function removeConnectedAccount(
+  uid: string,
+  provider: string,
+): Promise<void> {
+  const db = getFirestoreDb();
+  if (!db) return;
+
+  const userRef = doc(db, COLLECTIONS.users, uid);
+  const snap = await getDoc(userRef);
+  const current = snap.exists() ? snap.data() : {};
+  const accounts: ConnectedAccount[] = current.connectedAccounts || [];
+
+  await updateDoc(userRef, {
+    connectedAccounts: accounts.filter((a) => a.provider !== provider),
+    updatedAt: Date.now(),
+  });
+}
+
+/**
+ * Save active session
+ */
+export async function saveActiveSession(
+  uid: string,
+  session: ActiveSession,
+): Promise<void> {
+  const db = getFirestoreDb();
+  if (!db) return;
+
+  const sessionRef = doc(db, `users/${uid}/sessions/${session.id}`);
+  await setDoc(sessionRef, session, { merge: true });
+}
+
+/**
+ * Get active sessions
+ */
+export async function getActiveSessions(uid: string): Promise<ActiveSession[]> {
+  const db = getFirestoreDb();
+  if (!db) return [];
+
+  const sessionsRef = collection(db, `users/${uid}/sessions`);
+  const snap = await getDocs(sessionsRef);
+  return snap.docs.map((d) => d.data() as ActiveSession);
+}
+
+/**
+ * Remove session
+ */
+export async function removeSession(uid: string, sessionId: string): Promise<void> {
+  const db = getFirestoreDb();
+  if (!db) return;
+
+  await deleteDoc(doc(db, `users/${uid}/sessions/${sessionId}`));
+}
+
+/**
+ * Remove all sessions except current
+ */
+export async function removeAllOtherSessions(
+  uid: string,
+  currentSessionId: string,
+): Promise<void> {
+  const db = getFirestoreDb();
+  if (!db) return;
+
+  const sessionsRef = collection(db, `users/${uid}/sessions`);
+  const snap = await getDocs(sessionsRef);
+
+  for (const d of snap.docs) {
+    if (d.id !== currentSessionId) {
+      await deleteDoc(d.ref);
+    }
+  }
 }
 
 /**
