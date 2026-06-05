@@ -1,13 +1,14 @@
 import { isFirebaseConfigured } from '@/config/firebase';
 import { getFirebaseAuth } from '@/lib/firebase';
 import { saveUserProfile } from '@/lib/firestore';
+import * as WebBrowser from 'expo-web-browser';
 import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
   onAuthStateChanged,
   sendPasswordResetEmail,
+  signInWithCredential,
   signInWithEmailAndPassword,
-  signInWithPopup,
   signOut,
   updateProfile,
   User,
@@ -22,6 +23,8 @@ import {
   useState,
 } from 'react';
 
+WebBrowser.maybeCompleteAuthSession();
+
 type AuthContextValue = {
   user: User | null;
   loading: boolean;
@@ -34,6 +37,16 @@ type AuthContextValue = {
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+/** Generate a random string for OAuth state */
+function generateRandomString(length: number): string {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let result = '';
+  for (let i = 0; i < length; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -59,7 +72,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const auth = getFirebaseAuth();
     if (!auth) throw new Error('Firebase is not configured. Add your keys to .env or config/firebase.ts');
     const result = await signInWithEmailAndPassword(auth, email.trim(), password);
-    // Save profile to Firestore on login
     if (result.user) {
       await saveUserProfile(result.user.uid, {
         displayName: result.user.displayName || '',
@@ -71,16 +83,68 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = useCallback(async () => {
     const auth = getFirebaseAuth();
-    if (!auth) throw new Error('Firebase is not configured. Add your keys to .env or config/firebase.ts');
-    const provider = new GoogleAuthProvider();
-    const result = await signInWithPopup(auth, provider);
-    // Save profile to Firestore on Google sign-in
-    if (result.user) {
-      await saveUserProfile(result.user.uid, {
-        displayName: result.user.displayName || '',
-        email: result.user.email || '',
-        photoURL: result.user.photoURL || undefined,
+    if (!auth) throw new Error('Firebase is not configured.');
+
+    const clientId = process.env.EXPO_PUBLIC_FIREBASE_WEB_CLIENT_ID || '';
+    if (!clientId) {
+      throw new Error(
+        'Google Sign-In requires EXPO_PUBLIC_FIREBASE_WEB_CLIENT_ID in your .env file.\n' +
+        'Get it from: Firebase Console → Project Settings → General → Your apps → Web app'
+      );
+    }
+
+    // Use Expo Auth Proxy redirect — works with Google Web Client IDs
+    // Format: https://auth.expo.io/@expo-username/project-slug
+    // For anonymous/dev: https://auth.expo.io/@anonymous/InfoMakina
+    const expoUsername = process.env.EXPO_PUBLIC_EXPO_USERNAME || 'anonymous';
+    const redirectUri = `https://auth.expo.io/@${expoUsername}/InfoMakina`;
+
+    const state = generateRandomString(32);
+    const nonce = generateRandomString(32);
+
+    // Build Google OAuth URL manually (no expo-crypto needed)
+    const authUrl =
+      'https://accounts.google.com/o/oauth2/v2/auth?' +
+      new URLSearchParams({
+        client_id: clientId,
+        redirect_uri: redirectUri,
+        response_type: 'id_token',
+        scope: 'openid profile email',
+        state,
+        nonce,
+        prompt: 'select_account',
+      }).toString();
+
+    const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUri);
+
+    if (result.type === 'success') {
+      const url = new URL(result.url);
+      // id_token comes in the fragment (#id_token=...)
+      const fragment = url.hash.slice(1); // remove leading '#'
+      const params = new URLSearchParams(fragment);
+      const idToken = params.get('id_token');
+      const returnedState = params.get('state');
+
+      if (returnedState !== state) {
+        throw new Error('Google Sign-In state mismatch. Please try again.');
+      }
+
+      if (!idToken) {
+        throw new Error('Google Sign-In did not return an ID token.');
+      }
+
+      const credential = GoogleAuthProvider.credential(idToken);
+      const userCredential = await signInWithCredential(auth, credential);
+
+      await saveUserProfile(userCredential.user.uid, {
+        displayName: userCredential.user.displayName || '',
+        email: userCredential.user.email || '',
+        photoURL: userCredential.user.photoURL || undefined,
       });
+    } else if (result.type === 'dismiss') {
+      throw new Error('Google Sign-In was cancelled.');
+    } else {
+      throw new Error('Google Sign-In failed. Please try again.');
     }
   }, []);
 
@@ -91,7 +155,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (displayName.trim()) {
       await updateProfile(credential.user, { displayName: displayName.trim() });
     }
-    // Save profile to Firestore on registration
     await saveUserProfile(credential.user.uid, {
       displayName: displayName.trim(),
       email: email.trim(),
