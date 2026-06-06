@@ -6,6 +6,7 @@ import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
   onAuthStateChanged,
+  reload,
   sendPasswordResetEmail,
   signInWithCredential,
   signInWithEmailAndPassword,
@@ -31,9 +32,10 @@ type AuthContextValue = {
   firebaseReady: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
-  register: (email: string, password: string, displayName: string) => Promise<void>;
+  register: (email: string, password: string, displayName: string, phone?: string) => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -148,7 +150,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const register = useCallback(async (email: string, password: string, displayName: string) => {
+  const register = useCallback(async (email: string, password: string, displayName: string, phone?: string) => {
     const auth = getFirebaseAuth();
     if (!auth) throw new Error('Firebase is not configured. Add your keys to .env or config/firebase.ts');
     const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
@@ -156,9 +158,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (trimmedName) {
       await updateProfile(credential.user, { displayName: trimmedName });
     }
+    // Normalize phone number (remove spaces, dashes, etc.)
+    const normalizedPhone = phone ? phone.replace(/[\s\-\(\)]/g, '') : undefined;
     await saveUserProfile(credential.user.uid, {
       email: email.trim(),
       ...(trimmedName ? { displayName: trimmedName } : {}),
+      ...(normalizedPhone ? { phone: normalizedPhone } : {}),
     });
   }, []);
 
@@ -174,9 +179,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signOut(auth);
   }, []);
 
+  const refreshUser = useCallback(async () => {
+    const auth = getFirebaseAuth();
+    if (!auth || !auth.currentUser) return;
+    await reload(auth.currentUser);
+    // Force state update by triggering onAuthStateChanged
+    setUser({ ...auth.currentUser });
+  }, []);
+
   const value = useMemo(
-    () => ({ user, loading, firebaseReady, signIn, signInWithGoogle, register, resetPassword, logout }),
-    [user, loading, firebaseReady, signIn, signInWithGoogle, register, resetPassword, logout],
+    () => ({ user, loading, firebaseReady, signIn, signInWithGoogle, register, resetPassword, logout, refreshUser }),
+    [user, loading, firebaseReady, signIn, signInWithGoogle, register, resetPassword, logout, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

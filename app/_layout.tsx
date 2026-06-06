@@ -1,6 +1,7 @@
 import { colors } from '@/constants/theme';
 import { AuthProvider } from '@/context/AuthContext';
 import { FavoritesProvider } from '@/context/FavoritesContext';
+import { NotificationProvider } from '@/context/NotificationContext';
 import { ProgressProvider } from '@/context/ProgressContext';
 import { UserProfileProvider } from '@/context/UserProfileContext';
 import { Stack } from 'expo-router';
@@ -16,6 +17,7 @@ export default function RootLayout() {
           <UserProfileProvider>
             <FavoritesProvider>
               <ProgressProvider>
+                <NotificationProvider>
                 <StatusBar style="light" />
                 <Stack
                   screenOptions={{
@@ -32,6 +34,7 @@ export default function RootLayout() {
                     options={{ presentation: 'card', animation: 'slide_from_bottom' }}
                   />
                 </Stack>
+                </NotificationProvider>
               </ProgressProvider>
             </FavoritesProvider>
           </UserProfileProvider>

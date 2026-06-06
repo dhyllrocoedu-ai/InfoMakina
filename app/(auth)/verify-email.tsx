@@ -1,9 +1,10 @@
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { colors, radius, spacing, typography } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
+import { useUserProfile } from '@/context/UserProfileContext';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { reload, sendEmailVerification } from 'firebase/auth';
+import { sendEmailVerification } from 'firebase/auth';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -14,18 +15,18 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  View,
+  View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function VerifyEmailScreen() {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
+  const { profile, refreshProfile } = useUserProfile();
 
-  const [sending, setSending] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
   const [countdown, setCountdown] = useState(0);
-  const [checking, setChecking] = useState(false);
 
   // Countdown timer for resend
   useEffect(() => {
@@ -34,55 +35,14 @@ export default function VerifyEmailScreen() {
     return () => clearTimeout(timer);
   }, [countdown]);
 
-  async function handleSendVerification() {
-    if (!user) {
-      Alert.alert('Error', 'No user found.');
-      return;
+  // Check if already verified
+  useEffect(() => {
+    if (user?.emailVerified || profile?.emailVerified) {
+      Alert.alert('Email Verified', 'Your email is already verified!', [
+        { text: 'OK', onPress: () => router.back() },
+      ]);
     }
-
-    setSending(true);
-    setError('');
-
-    try {
-      await sendEmailVerification(user);
-      setSent(true);
-      setCountdown(60); // 60 second cooldown before resend
-    } catch (err: unknown) {
-      const firebaseError = err as { code?: string; message?: string };
-      if (firebaseError.code === 'auth/too-many-requests') {
-        setError('Too many requests. Please try again later.');
-      } else {
-        setError('Failed to send verification email. Please try again.');
-      }
-    } finally {
-      setSending(false);
-    }
-  }
-
-  async function handleCheckVerification() {
-    if (!user) return;
-
-    setChecking(true);
-    setError('');
-
-    try {
-      // Reload user to get latest verification status from Firebase
-      await reload(user);
-
-      // After reload, check if email is verified
-      if (user.emailVerified) {
-        Alert.alert('Success', 'Your email has been verified!', [
-          { text: 'OK', onPress: () => router.back() },
-        ]);
-      } else {
-        setError('Email not yet verified. Please click the link in your email.');
-      }
-    } catch {
-      setError('Failed to check verification status. Please try again.');
-    } finally {
-      setChecking(false);
-    }
-  }
+  }, [user?.emailVerified, profile?.emailVerified]);
 
   if (!user) {
     return (
@@ -95,33 +55,59 @@ export default function VerifyEmailScreen() {
     );
   }
 
-  // If already verified, show success
-  if (user.emailVerified) {
-    return (
-      <SafeAreaView style={styles.safe} edges={['top']}>
-        <ScreenHeader title="Verify Email" showBack />
-        <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
-          <View style={styles.content}>
-            <View style={styles.iconContainer}>
-              <Ionicons name="checkmark-circle" size={64} color={colors.success} />
-            </View>
+  async function handleSendVerification() {
+    if (!user) return;
 
-            <Text style={styles.title}>Email Verified!</Text>
-            <Text style={styles.description}>
-              Your email is already verified. You're all set!
-            </Text>
+    setError('');
+    setLoading(true);
 
-            <Pressable
-              style={styles.primaryButton}
-              onPress={() => router.back()}
-            >
-              <Ionicons name="arrow-back" size={20} color="#FFF" />
-              <Text style={styles.primaryButtonText}>Go Back</Text>
-            </Pressable>
-          </View>
-        </ScrollView>
-      </SafeAreaView>
-    );
+    try {
+      await sendEmailVerification(user);
+      setSent(true);
+      setCountdown(60);
+    } catch (err: any) {
+      const message = err?.message || 'Failed to send verification email.';
+      
+      // Handle rate limiting
+      if (message.includes('too-many-requests')) {
+        setError('Too many requests. Please wait a minute before trying again.');
+        setCountdown(60);
+      } else {
+        setError(message);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleCheckVerification() {
+    if (!user) return;
+
+    setLoading(true);
+    try {
+      // Reload user to get latest emailVerified status from Firebase
+      await refreshUser();
+      
+      if (user.emailVerified) {
+        // Sync to Firestore
+        await refreshProfile();
+        Alert.alert('Success!', 'Your email has been verified!', [
+          { text: 'Continue', onPress: () => router.back() },
+        ]);
+      } else {
+        Alert.alert('Not Yet Verified', 'Please check your email and click the verification link, then try again.');
+      }
+    } catch {
+      setError('Failed to check verification status.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleResend() {
+    if (countdown > 0) return;
+    setSent(false);
+    await handleSendVerification();
   }
 
   return (
@@ -134,65 +120,53 @@ export default function VerifyEmailScreen() {
 
         <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
           <View style={styles.content}>
+            <View style={styles.iconContainer}>
+              <Ionicons 
+                name={sent ? 'mail-open' : 'mail'} 
+                size={64} 
+                color={colors.accent} 
+              />
+            </View>
+
+            <Text style={styles.title}>
+              {sent ? 'Check Your Email' : 'Verify Your Email'}
+            </Text>
+            
+            <Text style={styles.description}>
+              {sent 
+                ? `We've sent a verification link to:\n${user.email}`
+                : `We'll send a verification link to:\n${user.email}`
+              }
+            </Text>
+
             {!sent ? (
-              <>
-                {/* Send Step */}
-                <View style={styles.iconContainer}>
-                  <Ionicons name="mail" size={64} color={colors.accent} />
-                </View>
-
-                <Text style={styles.title}>Verify Your Email</Text>
-                <Text style={styles.description}>
-                  We'll send a verification link to:
-                </Text>
-
-                <View style={styles.emailBadge}>
-                  <Ionicons name="at" size={16} color={colors.accent} />
-                  <Text style={styles.emailText}>{user.email}</Text>
-                </View>
-
-                <Pressable
-                  style={[styles.primaryButton, sending && styles.buttonDisabled]}
-                  onPress={handleSendVerification}
-                  disabled={sending}
-                >
-                  {sending ? (
-                    <ActivityIndicator color="#FFF" />
-                  ) : (
-                    <>
-                      <Ionicons name="send" size={20} color="#FFF" />
-                      <Text style={styles.primaryButtonText}>Send Verification Email</Text>
-                    </>
-                  )}
-                </Pressable>
-
-                {error && <Text style={styles.errorText}>{error}</Text>}
-              </>
+              <Pressable
+                style={[styles.primaryButton, loading && styles.buttonDisabled]}
+                onPress={handleSendVerification}
+                disabled={loading}
+              >
+                {loading ? (
+                  <ActivityIndicator color="#FFF" />
+                ) : (
+                  <>
+                    <Ionicons name="send" size={20} color="#FFF" />
+                    <Text style={styles.primaryButtonText}>Send Verification Email</Text>
+                  </>
+                )}
+              </Pressable>
             ) : (
               <>
-                {/* Sent Step */}
-                <View style={styles.iconContainer}>
-                  <Ionicons name="mail-open" size={64} color={colors.success} />
-                </View>
-
-                <Text style={styles.title}>Check Your Email</Text>
-                <Text style={styles.description}>
-                  We've sent a verification link to{'\n'}
-                  <Text style={styles.emailInline}>{user.email}</Text>
-                  {'\n\n'}Click the link in the email to verify your account.
-                </Text>
-
                 <Pressable
-                  style={[styles.primaryButton, checking && styles.buttonDisabled]}
+                  style={[styles.primaryButton, loading && styles.buttonDisabled]}
                   onPress={handleCheckVerification}
-                  disabled={checking}
+                  disabled={loading}
                 >
-                  {checking ? (
+                  {loading ? (
                     <ActivityIndicator color="#FFF" />
                   ) : (
                     <>
-                      <Ionicons name="checkmark-done" size={20} color="#FFF" />
-                      <Text style={styles.primaryButtonText}>I've Clicked the Link</Text>
+                      <Ionicons name="checkmark-circle" size={20} color="#FFF" />
+                      <Text style={styles.primaryButtonText}>I've Verified My Email</Text>
                     </>
                   )}
                 </Pressable>
@@ -203,20 +177,25 @@ export default function VerifyEmailScreen() {
                   {countdown > 0 ? (
                     <Text style={styles.countdownText}>Resend in {countdown}s</Text>
                   ) : (
-                    <Pressable
-                      onPress={() => {
-                        setSent(false);
-                        setError('');
-                      }}
-                    >
+                    <Pressable onPress={handleResend}>
                       <Text style={styles.resendLink}>Resend Email</Text>
                     </Pressable>
                   )}
                 </View>
-
-                {error && <Text style={styles.errorText}>{error}</Text>}
               </>
             )}
+
+            {error && <Text style={styles.errorText}>{error}</Text>}
+
+            <View style={styles.infoBox}>
+              <Ionicons name="information-circle" size={16} color={colors.textMuted} />
+              <Text style={styles.infoText}>
+                {sent 
+                  ? "Check your inbox and spam folder. Click the link in the email to verify your account, then tap 'I've Verified My Email'."
+                  : 'Firebase will send a verification email with a link. Click the link to verify your email address.'
+                }
+              </Text>
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -269,29 +248,6 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
 
-  // Email Badge
-  emailBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    backgroundColor: colors.surface,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginBottom: spacing.lg,
-  },
-  emailText: {
-    ...typography.body,
-    color: colors.text,
-    fontWeight: '500',
-  },
-  emailInline: {
-    color: colors.accent,
-    fontWeight: '600',
-  },
-
   // Buttons
   primaryButton: {
     flexDirection: 'row',
@@ -302,6 +258,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderRadius: radius.md,
     paddingVertical: spacing.md,
+    marginTop: spacing.md,
   },
   primaryButtonText: {
     ...typography.subheading,
@@ -309,6 +266,25 @@ const styles = StyleSheet.create({
   },
   buttonDisabled: {
     opacity: 0.5,
+  },
+
+  // Info Box
+  infoBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.xs,
+    marginTop: spacing.lg,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  infoText: {
+    ...typography.caption,
+    color: colors.textMuted,
+    flex: 1,
   },
 
   // Resend

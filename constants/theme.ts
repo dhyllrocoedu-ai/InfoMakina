@@ -1,19 +1,27 @@
 import { Platform } from 'react-native';
 
+// Kairo Color Palette — Cinematic Photography Theme
 export const colors = {
-  background: '#0D0F12',
-  surface: '#161A21',
-  surfaceElevated: '#1E2430',
-  border: '#2A3140',
-  primary: '#E63946',
-  primaryMuted: '#B82D38',
-  accent: '#00B4D8',
-  text: '#F1F3F5',
-  textSecondary: '#9CA3AF',
-  textMuted: '#6B7280',
+  // Core
+  background: '#0B0C10',        // Obsidian Black — total darkness
+  surface: '#1A1D24',           // Deep Charcoal
+  surfaceElevated: '#252A33',   // Dark Steel
+  border: '#3A3F4C',            // Muted Steel
+
+  // Accents
+  primary: '#F4A261',           // Golden Hour Amber — cinematic sunset
+  primaryMuted: '#D4894A',      // Muted amber
+  accent: '#E76F51',            // Warm coral — complementary accent
+
+  // Text
+  text: '#F1F3F5',              // Pure white
+  textSecondary: '#8D99AE',     // Halide Gray — metallic silver
+  textMuted: '#5C6370',         // Darker muted gray
+
+  // Status
   success: '#22C55E',
   warning: '#F59E0B',
-  overlay: 'rgba(0,0,0,0.6)',
+  overlay: 'rgba(0,0,0,0.7)',
 } as const;
 
 export const spacing = {

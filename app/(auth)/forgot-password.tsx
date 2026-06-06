@@ -14,7 +14,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  View
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -23,16 +23,23 @@ export default function ForgotPasswordScreen() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [countdown, setCountdown] = useState(0);
 
-  async function handleResetPassword() {
-    if (!email.trim()) {
+  // Countdown timer for resend
+  if (countdown > 0) {
+    setTimeout(() => setCountdown(countdown - 1), 1000);
+  }
+
+  async function handleSendReset() {
+    const trimmedEmail = email.trim();
+
+    if (!trimmedEmail) {
       setError('Please enter your email address.');
       return;
     }
 
-    // Basic email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email.trim())) {
+    if (!emailRegex.test(trimmedEmail)) {
       setError('Please enter a valid email address.');
       return;
     }
@@ -43,23 +50,25 @@ export default function ForgotPasswordScreen() {
     try {
       const auth = getFirebaseAuth();
       if (!auth) {
-        setError('Firebase is not configured.');
+        setError('Authentication service not available.');
         setLoading(false);
         return;
       }
 
-      // Firebase sends the reset email directly
-      // Note: Firebase does NOT reveal whether the email exists for security reasons
-      // It always returns success to prevent email enumeration
-      await sendPasswordResetEmail(auth, email.trim());
+      await sendPasswordResetEmail(auth, trimmedEmail);
       setSent(true);
-    } catch (err: unknown) {
-      const firebaseError = err as { code?: string; message?: string };
-      if (firebaseError.code === 'auth/invalid-email') {
+      setCountdown(60);
+    } catch (err: any) {
+      console.error('Password reset error:', err);
+      // Firebase errors
+      if (err.code === 'auth/user-not-found') {
+        // For security, pretend success even if user not found
+        setSent(true);
+        setCountdown(60);
+      } else if (err.code === 'auth/invalid-email') {
         setError('Please enter a valid email address.');
-      } else if (firebaseError.code === 'auth/user-not-found') {
-        // Firebase may or may not return this depending on settings
-        setError('No account found with this email address.');
+      } else if (err.code === 'auth/too-many-requests') {
+        setError('Too many attempts. Please try again later.');
       } else {
         setError('Failed to send reset email. Please try again.');
       }
@@ -68,13 +77,29 @@ export default function ForgotPasswordScreen() {
     }
   }
 
+  async function handleResend() {
+    if (countdown > 0) return;
+    await handleSendReset();
+  }
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <KeyboardAvoidingView
         style={styles.keyboardView}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <ScreenHeader title="Reset Password" showBack />
+        <ScreenHeader
+          title={sent ? 'Check Your Email' : 'Reset Password'}
+          showBack
+          onBackPress={() => {
+            if (sent) {
+              setSent(false);
+              setEmail('');
+            } else {
+              router.replace('/(auth)/login');
+            }
+          }}
+        />
 
         <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
           <View style={styles.content}>
@@ -86,7 +111,7 @@ export default function ForgotPasswordScreen() {
 
                 <Text style={styles.title}>Forgot Password?</Text>
                 <Text style={styles.description}>
-                  Enter the email address associated with your account and we'll send you a link to reset your password.
+                  Enter your email address and we'll send you a link to reset your password.
                 </Text>
 
                 <AuthTextField
@@ -104,7 +129,7 @@ export default function ForgotPasswordScreen() {
 
                 <Pressable
                   style={[styles.primaryButton, loading && styles.buttonDisabled]}
-                  onPress={handleResetPassword}
+                  onPress={handleSendReset}
                   disabled={loading}
                 >
                   {loading ? (
@@ -130,33 +155,43 @@ export default function ForgotPasswordScreen() {
             ) : (
               <>
                 <View style={styles.iconContainer}>
-                  <Ionicons name="checkmark-circle" size={64} color={colors.success} />
+                  <Ionicons name="mail-open" size={64} color={colors.success} />
                 </View>
 
-                <Text style={styles.title}>Check Your Email</Text>
+                <Text style={styles.title}>Email Sent!</Text>
                 <Text style={styles.description}>
                   We've sent a password reset link to{'\n'}
-                  <Text style={styles.emailInline}>{email}</Text>
-                  {'\n\n'}Click the link in the email to reset your password. The link expires in 1 hour.
+                  <Text style={styles.contactInline}>{email}</Text>
                 </Text>
+
+                <View style={styles.infoBox}>
+                  <Ionicons name="information-circle" size={20} color={colors.primary} />
+                  <Text style={styles.infoText}>
+                    Check your inbox and spam folder. The link expires in 1 hour.
+                  </Text>
+                </View>
+
+                {/* Resend */}
+                <View style={styles.resendRow}>
+                  <Text style={styles.resendText}>Didn't receive the email? </Text>
+                  {countdown > 0 ? (
+                    <Text style={styles.countdownText}>Resend in {countdown}s</Text>
+                  ) : (
+                    <Pressable onPress={handleResend}>
+                      <Text style={styles.resendLink}>Resend Email</Text>
+                    </Pressable>
+                  )}
+                </View>
 
                 <Pressable
                   style={styles.primaryButton}
                   onPress={() => router.replace('/(auth)/login')}
                 >
-                  <Ionicons name="log-in" size={20} color="#FFF" />
+                  <Ionicons name="arrow-forward" size={20} color="#FFF" />
                   <Text style={styles.primaryButtonText}>Back to Login</Text>
                 </Pressable>
 
-                <Pressable
-                  style={styles.secondaryButton}
-                  onPress={() => {
-                    setSent(false);
-                    setEmail('');
-                  }}
-                >
-                  <Text style={styles.secondaryButtonText}>Try a different email</Text>
-                </Pressable>
+                {error && <Text style={styles.errorText}>{error}</Text>}
               </>
             )}
           </View>
@@ -204,9 +239,26 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
     lineHeight: 22,
   },
-  emailInline: {
+  contactInline: {
     color: colors.accent,
     fontWeight: '600',
+  },
+
+  // Info Box
+  infoBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+    width: '100%',
+    backgroundColor: colors.primary + '10',
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginBottom: spacing.lg,
+  },
+  infoText: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    flex: 1,
   },
 
   // Buttons
@@ -225,17 +277,28 @@ const styles = StyleSheet.create({
     ...typography.subheading,
     color: '#FFF',
   },
-  secondaryButton: {
-    marginTop: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  secondaryButtonText: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    fontWeight: '500',
-  },
   buttonDisabled: {
     opacity: 0.5,
+  },
+
+  // Resend
+  resendRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: spacing.lg,
+  },
+  resendText: {
+    ...typography.caption,
+    color: colors.textMuted,
+  },
+  resendLink: {
+    ...typography.caption,
+    color: colors.primary,
+    fontWeight: '600',
+  },
+  countdownText: {
+    ...typography.caption,
+    color: colors.textMuted,
   },
 
   // Back link

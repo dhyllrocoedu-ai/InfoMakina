@@ -1,6 +1,6 @@
+import { colors, radius, spacing, typography } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { colors, radius, spacing, typography } from '@/constants/theme';
 
 type SearchInputProps = {
   value: string;
@@ -8,7 +8,7 @@ type SearchInputProps = {
   placeholder?: string;
 };
 
-export function SearchInput({ value, onChangeText, placeholder = 'Search vehicles, engines, parts...' }: SearchInputProps) {
+export function SearchInput({ value, onChangeText, placeholder = 'Search cameras, lenses, gear...' }: SearchInputProps) {
   return (
     <View style={styles.container}>
       <Ionicons name="search" size={20} color={colors.textMuted} />

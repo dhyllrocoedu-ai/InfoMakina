@@ -1,16 +1,18 @@
+import { firebaseConfig, isFirebaseConfigured } from '@/config/firebase';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FirebaseApp, getApps, initializeApp } from 'firebase/app';
 import {
   Auth,
   getAuth,
-  initializeAuth,
   // @ts-expect-error — RN persistence export
   getReactNativePersistence,
+  initializeAuth,
 } from 'firebase/auth';
-import { firebaseConfig, isFirebaseConfigured } from '@/config/firebase';
+import { FirebaseStorage, getStorage } from 'firebase/storage';
 
 let app: FirebaseApp | undefined;
 let auth: Auth | undefined;
+let storage: FirebaseStorage | undefined;
 
 export function getFirebaseApp(): FirebaseApp | null {
   if (!isFirebaseConfigured()) return null;
@@ -37,4 +39,18 @@ export function getFirebaseAuth(): Auth | null {
     }
   }
   return auth;
+}
+
+export function getFirebaseStorage(): FirebaseStorage | null {
+  if (!isFirebaseConfigured()) return null;
+
+  if (!storage) {
+    const firebaseApp = getFirebaseApp();
+    if (!firebaseApp) return null;
+
+    // Initialize storage without explicit bucket URL to use the default bucket
+    // Firebase SDK will automatically use the correct bucket from the app config
+    storage = getStorage(firebaseApp);
+  }
+  return storage;
 }

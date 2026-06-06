@@ -1,347 +1,243 @@
 import { pexels } from '@/data/images';
 import { applyItemImages } from '@/data/itemImages';
-import { engineItems } from '@/data/items-engines';
-import { partItems } from '@/data/items-parts';
-import { vehicleItems } from '@/data/items-vehicles';
-import type { BrowseCategory, ContentItem, ContentType, Trivia } from '@/types';
+import { accessoryItems } from '@/data/items-accessories';
+import { cameraItems } from '@/data/items-cameras';
+import { lensItems } from '@/data/items-lenses';
+import { lightingItems } from '@/data/items-lighting';
+import type { BrowseCategory, ContentItem, ContentType } from '@/types';
 
 const coreItems: ContentItem[] = [
   {
-    id: 'vehicle-tesla-model-s',
-    type: 'vehicle',
-    title: 'Tesla Model S',
-    subtitle: 'Electric Sedan · United States',
+    id: 'camera-sony-a1',
+    type: 'camera',
+    title: 'Sony A1',
+    subtitle: 'Full-Frame Mirrorless · Sony',
     description:
-      'The Tesla Model S redefined the electric sedan segment with long-range battery technology, over-the-air updates, and performance that rivals supercars.',
-    imageUrl: pexels(3061219),
-    category: 'electric',
-    region: 'americas',
-    brand: 'Tesla',
+      'Sony\'s ultimate flagship with a 50MP stacked sensor, 30fps burst, and 8K video — the most versatile professional camera ever made.',
+    imageUrl: pexels(1766838),
+    category: 'mirrorless',
+    brand: 'Sony',
     featured: true,
     specifications: [
-      { label: 'Power', value: '670 hp (Plaid)' },
-      { label: 'Range', value: '~405 miles EPA' },
-      { label: '0–60 mph', value: '1.99 s (Plaid)' },
-      { label: 'Drivetrain', value: 'Dual / Tri motor AWD' },
+      { label: 'Sensor', value: '50MP Stacked CMOS' },
+      { label: 'ISO Range', value: '100–32000' },
+      { label: 'AF Points', value: '759 phase-detect' },
+      { label: 'Video', value: '8K 30p / 4K 120p' },
+      { label: 'Burst', value: '30 fps' },
+      { label: 'EVF', value: '9.44M-dot OLED' },
     ],
     facts: [
       {
         id: 'f1',
-        title: 'First mass-market EV sedan',
-        description: 'Launched in 2012, it proved electric cars could be desirable luxury products.',
-      },
-      {
-        id: 'f2',
-        title: 'Ludicrous Mode',
-        description: 'Introduced software-limited acceleration modes that became a cultural phenomenon.',
+        title: 'Stacked sensor breakthrough',
+        description: '50MP resolution with zero blackout at 30fps — previously impossible.',
       },
     ],
     timeline: [
-      { year: 2012, title: 'Model S launch', description: 'First deliveries in the United States.' },
-      { year: 2021, title: 'Plaid variant', description: 'Tri-motor Plaid becomes flagship performance trim.' },
+      { year: 2021, title: 'A1 launched', description: 'Sony\'s most ambitious camera.' },
     ],
-    tags: ['electric', 'sedan', 'tesla', 'battery'],
+    tags: ['mirrorless', 'sony', 'flagship', '8k', 'professional'],
   },
   {
-    id: 'vehicle-porsche-911',
-    type: 'vehicle',
-    title: 'Porsche 911',
-    subtitle: 'Sports Car · Germany',
+    id: 'camera-canon-r6ii',
+    type: 'camera',
+    title: 'Canon EOS R6 Mark II',
+    subtitle: 'Full-Frame Mirrorless · Canon',
     description:
-      'Over six decades, the 911 has maintained its rear-engine layout while evolving into one of the most refined sports cars ever built.',
-    imageUrl: pexels(3802510),
-    category: 'cars',
-    region: 'europe',
-    brand: 'Porsche',
+      'A versatile hybrid camera with 24MP, 40fps electronic shutter, and class-leading autofocus — perfect for enthusiasts and pros alike.',
+    imageUrl: pexels(1983037),
+    category: 'mirrorless',
+    brand: 'Canon',
     featured: true,
     specifications: [
-      { label: 'Engine', value: '3.0L twin-turbo flat-6' },
-      { label: 'Power', value: '379–640 hp' },
-      { label: 'Layout', value: 'Rear-engine RWD/AWD' },
-      { label: 'Transmission', value: '8-speed PDK / 7-speed manual' },
+      { label: 'Sensor', value: '24MP Full-Frame CMOS' },
+      { label: 'ISO Range', value: '100–102400' },
+      { label: 'AF Points', value: '1,053 areas' },
+      { label: 'Video', value: '4K 60p' },
+      { label: 'Burst', value: '40 fps (electronic)' },
+      { label: 'Stabilization', value: 'Up to 8 stops IBIS' },
     ],
     facts: [
       {
         id: 'f1',
-        title: 'Iconic silhouette',
-        description: 'The 911 profile has remained recognizable since 1963.',
+        title: 'Subject detection AF',
+        description: 'AI-powered detection for people, animals, vehicles, and more.',
       },
     ],
     timeline: [
-      { year: 1963, title: '901 introduced', description: 'Renamed 911 after Peugeot naming conflict.' },
-      { year: 2019, title: '992 generation', description: 'Wider body, new interior, hybrid-ready platform.' },
+      { year: 2022, title: 'R6 Mark II launched', description: 'Significant upgrade over the original R6.' },
     ],
-    tags: ['sports', 'porsche', 'flat-six', 'germany'],
+    tags: ['mirrorless', 'canon', 'hybrid', 'autofocus', 'enthusiast'],
   },
   {
-    id: 'vehicle-shinkansen',
-    type: 'vehicle',
-    title: 'Shinkansen (Bullet Train)',
-    subtitle: 'High-Speed Rail · Japan',
+    id: 'lens-sony-70200gm2',
+    type: 'lens',
+    title: 'Sony FE 70-200mm f/2.8 GM OSS II',
+    subtitle: 'Telephoto Zoom · Sony E-mount',
     description:
-      'Japan\'s Shinkansen network pioneered dedicated high-speed rail with exceptional punctuality and safety records since 1964.',
-    imageUrl: pexels(2101541),
-    category: 'trains',
-    region: 'asia',
-    brand: 'JR Central',
+      'Sony\'s lightest 70-200mm f/2.8 with exceptional sharpness, fast AF, and advanced optical stabilization — a telephoto masterpiece.',
+    imageUrl: pexels(273209),
+    category: 'telephoto',
+    brand: 'Sony',
     featured: true,
     specifications: [
-      { label: 'Top speed', value: '320 km/h (N700S)' },
-      { label: 'Network', value: '2,700+ km' },
-      { label: 'Power', value: '25 kV AC overhead' },
-      { label: 'Capacity', value: 'Up to 1,323 passengers' },
+      { label: 'Mount', value: 'Sony E-mount' },
+      { label: 'Focal Length', value: '70-200mm' },
+      { label: 'Aperture', value: 'f/2.8 constant' },
+      { label: 'Elements', value: '17 elements / 14 groups' },
+      { label: 'Weight', value: '1045g' },
+      { label: 'OSS', value: 'Optical SteadyShot' },
     ],
     facts: [
       {
         id: 'f1',
-        title: 'Zero passenger fatalities',
-        description: 'No passenger deaths from derailments in Shinkansen history.',
+        title: '29% lighter',
+        description: 'Significantly lighter than the previous generation.',
       },
     ],
     timeline: [
-      { year: 1964, title: 'Tokaido Shinkansen', description: 'Opened for Tokyo Olympics.' },
-      { year: 2020, title: 'N700S debut', description: 'Next-gen train with improved efficiency.' },
+      { year: 2021, title: 'GM II released', description: 'Complete optical redesign.' },
     ],
-    tags: ['train', 'japan', 'rail', 'high-speed'],
+    tags: ['telephoto', 'zoom', 'sony', 'gm', 'sports'],
   },
   {
-    id: 'engine-v8-hemi',
-    type: 'engine',
-    title: 'Hemi V8',
-    subtitle: 'Gasoline · Pushrod',
+    id: 'lens-canon-rf2470',
+    type: 'lens',
+    title: 'Canon RF 24-70mm f/2.8L IS USM',
+    subtitle: 'Standard Zoom · Canon RF-mount',
     description:
-      'Chrysler\'s Hemi engines use hemispherical combustion chambers for efficient breathing and distinctive power delivery in muscle cars and trucks.',
-    imageUrl: pexels(162553),
-    category: 'gasoline',
-    region: 'americas',
+      'Canon\'s professional standard zoom with image stabilization and L-series optics — the essential workhorse lens for RF shooters.',
+    imageUrl: pexels(996512),
+    category: 'zoom',
+    brand: 'Canon',
+    specifications: [
+      { label: 'Mount', value: 'Canon RF-mount' },
+      { label: 'Focal Length', value: '24-70mm' },
+      { label: 'Aperture', value: 'f/2.8 constant' },
+      { label: 'IS', value: '5 stops' },
+      { label: 'Weight', value: '900g' },
+      { label: 'Filter', value: '82mm' },
+    ],
+    facts: [
+      {
+        id: 'f1',
+        title: 'Control ring',
+        description: 'Customizable control ring for quick settings adjustment.',
+      },
+    ],
+    timeline: [
+      { year: 2019, title: 'RF 24-70mm launched', description: 'First pro standard zoom for RF system.' },
+    ],
+    tags: ['zoom', 'canon', 'standard', 'l-series', 'professional'],
+  },
+  {
+    id: 'lighting-profoto-b10x',
+    type: 'lighting',
+    title: 'Profoto B10X Plus',
+    subtitle: 'Battery Strobe · Profoto',
+    description:
+      'A compact 500Ws battery strobe with continuous LED modeling light and TTL — premium portable lighting for professionals.',
+    imageUrl: pexels(1366919),
+    category: 'strobe',
+    brand: 'Profoto',
     featured: true,
     specifications: [
-      { label: 'Displacement', value: '5.7L – 6.4L' },
-      { label: 'Valvetrain', value: 'OHV pushrod' },
-      { label: 'Power', value: '370–485 hp' },
-      { label: 'Fuel', value: 'Gasoline' },
+      { label: 'Power', value: '500Ws' },
+      { label: 'Battery', value: '200 flashes' },
+      { label: 'Recycle Time', value: '0.05–2.2s' },
+      { label: 'Modeling Light', value: '65W LED' },
+      { label: 'Weight', value: '1.9kg' },
+      { label: 'TTL', value: 'Yes (Canon, Nikon, Sony, Fuji)' },
     ],
     facts: [
       {
         id: 'f1',
-        title: 'Hemispherical heads',
-        description: 'Dome-shaped chambers allow larger valves and centralized spark plug.',
+        title: 'App control',
+        description: 'Full control via Profoto app including power and modeling light.',
       },
     ],
     timeline: [
-      { year: 1951, title: 'FirePower V8', description: 'First Chrysler Hemi for passenger cars.' },
-      { year: 2003, title: 'Modern 5.7L Hemi', description: 'Revived for Ram and performance models.' },
+      { year: 2022, title: 'B10X Plus launched', description: 'Enhanced version with more power.' },
     ],
-    tags: ['v8', 'hemi', 'gasoline', 'muscle'],
+    tags: ['strobe', 'profoto', 'battery', 'premium', 'ttl'],
   },
   {
-    id: 'engine-wankel-rotary',
-    type: 'engine',
-    title: 'Wankel Rotary Engine',
-    subtitle: 'Rotary · Compact',
+    id: 'accessory-peak-design-tripod',
+    type: 'accessory',
+    title: 'Peak Design Travel Tripod',
+    subtitle: 'Carbon Fiber Tripod · Peak Design',
     description:
-      'The rotary engine uses a triangular rotor instead of pistons, producing high power-to-weight ratios with fewer moving parts.',
-    imageUrl: pexels(2587463),
-    category: 'rotary',
-    region: 'asia',
-    brand: 'Mazda',
-    specifications: [
-      { label: 'Rotors', value: '2 (13B) / 4 (26B)' },
-      { label: 'Displacement', value: '1.3L (13B effective)' },
-      { label: 'Power', value: '130–280 hp' },
-      { label: 'Layout', value: 'Compact, low vibration' },
-    ],
-    facts: [
-      {
-        id: 'f1',
-        title: 'Mazda RX-7 / RX-8',
-        description: 'Rotary power defined Mazda sports cars for decades.',
-      },
-    ],
-    timeline: [
-      { year: 1967, title: 'Cosmo Sport', description: 'First mass-production rotary car.' },
-      { year: 2012, title: 'RX-8 ends production', description: 'Last rotary passenger car until future EV hybrids.' },
-    ],
-    tags: ['rotary', 'mazda', 'wankel'],
-  },
-  {
-    id: 'engine-turbofan',
-    type: 'engine',
-    title: 'High-Bypass Turbofan',
-    subtitle: 'Jet Engine · Aviation',
-    description:
-      'Modern airliners use high-bypass turbofans where most thrust comes from a large fan driven by a gas turbine core, improving fuel efficiency.',
-    imageUrl: pexels(2479408),
-    category: 'jet',
-    region: 'global',
-    brand: 'GE / Rolls-Royce / Pratt & Whitney',
+      'A revolutionary compact travel tripod that folds to the diameter of a water bottle — the ultimate tripod for photographers on the go.',
+    imageUrl: pexels(1595391),
+    category: 'tripod',
+    brand: 'Peak Design',
     featured: true,
     specifications: [
-      { label: 'Bypass ratio', value: '9:1 – 12:1' },
-      { label: 'Thrust', value: '24,000–115,000 lbf' },
-      { label: 'Applications', value: 'Boeing 787, Airbus A350' },
-      { label: 'Fuel', value: 'Jet-A / Jet-A1' },
+      { label: 'Material', value: 'Carbon fiber (aluminum also available)' },
+      { label: 'Max Height', value: '152cm' },
+      { label: 'Folded', value: '39cm' },
+      { label: 'Weight', value: '1.29kg' },
+      { label: 'Load Capacity', value: '9.1kg' },
+      { label: 'Head', value: 'Integrated low-profile ball head' },
     ],
     facts: [
       {
         id: 'f1',
-        title: 'Fan does most work',
-        description: 'Up to 90% of thrust can come from the bypass stream, not the core jet.',
+        title: 'No dead space',
+        description: 'Triangular leg design eliminates wasted space when folded.',
       },
     ],
     timeline: [
-      { year: 1970, title: 'High-bypass era', description: 'JT9D on Boeing 747 sets template.' },
-      { year: 2011, title: 'GE9X development', description: 'Largest jet engine for 777X.' },
+      { year: 2019, title: 'Travel Tripod launched', description: 'Kickstarter phenomenon with $12M+ raised.' },
     ],
-    tags: ['jet', 'aviation', 'turbofan'],
-  },
-  {
-    id: 'part-turbocharger',
-    type: 'part',
-    title: 'Turbocharger',
-    subtitle: 'Forced Induction · Engine Component',
-    description:
-      'A turbocharger uses exhaust gases to spin a turbine that compresses intake air, increasing power without significantly enlarging engine displacement.',
-    imageUrl: pexels(5178915),
-    category: 'turbocharged',
-    specifications: [
-      { label: 'Components', value: 'Turbine, compressor, wastegate' },
-      { label: 'Boost', value: '6–30+ psi typical' },
-      { label: 'Lag', value: 'Reduced with twin-scroll / VGT' },
-      { label: 'Cooling', value: 'Intercooler often required' },
-    ],
-    facts: [
-      {
-        id: 'f1',
-        title: 'Swiss origins',
-        description: 'Alfred Büchi patented the turbocharger in 1905.',
-      },
-    ],
-    timeline: [
-      { year: 1962, title: 'Oldsmobile Jetfire', description: 'First turbocharged production car in the US.' },
-      { year: 1978, title: 'Mercedes diesel turbo', description: 'Popularized turbo diesels in passenger cars.' },
-    ],
-    tags: ['turbo', 'forced-induction', 'component'],
-  },
-  {
-    id: 'part-crankshaft',
-    type: 'part',
-    title: 'Crankshaft',
-    subtitle: 'Powertrain · Rotating Assembly',
-    description:
-      'The crankshaft converts reciprocating piston motion into rotational torque that drives the transmission and wheels.',
-    imageUrl: pexels(8479192),
-    category: 'gasoline',
-    specifications: [
-      { label: 'Material', value: 'Forged steel / cast iron' },
-      { label: 'Journals', value: 'Main & rod bearings' },
-      { label: 'Balance', value: 'Counterweights, harmonic damper' },
-      { label: 'Stroke', value: 'Defines engine displacement' },
-    ],
-    facts: [
-      {
-        id: 'f1',
-        title: 'Precision machining',
-        description: 'Journal tolerances measured in thousandths of an inch.',
-      },
-    ],
-    timeline: [
-      { year: 1885, title: 'Early crank designs', description: 'Refined with internal combustion engines.' },
-    ],
-    tags: ['crankshaft', 'piston', 'powertrain'],
-  },
-  {
-    id: 'vehicle-harley-davidson',
-    type: 'vehicle',
-    title: 'Harley-Davidson Cruiser',
-    subtitle: 'Motorcycle · United States',
-    description:
-      'Harley-Davidson cruisers represent American motorcycle culture with V-twin engines, distinctive exhaust note, and touring heritage.',
-    imageUrl: pexels(1003293),
-    category: 'motorcycles',
-    region: 'americas',
-    brand: 'Harley-Davidson',
-    specifications: [
-      { label: 'Engine', value: 'Milwaukee-Eight V-twin' },
-      { label: 'Displacement', value: '107–117 cu in' },
-      { label: 'Torque', value: '110–125 lb-ft' },
-      { label: 'Style', value: 'Cruiser / touring' },
-    ],
-    facts: [
-      {
-        id: 'f1',
-        title: 'Founded 1903',
-        description: 'One of two American motorcycle brands to survive the Great Depression.',
-      },
-    ],
-    timeline: [
-      { year: 1903, title: 'Company founded', description: 'Milwaukee, Wisconsin workshop.' },
-    ],
-    tags: ['motorcycle', 'cruiser', 'v-twin'],
-  },
-  {
-    id: 'vehicle-container-ship',
-    type: 'vehicle',
-    title: 'Ultra Large Container Ship',
-    subtitle: 'Marine Vessel · Global Trade',
-    description:
-      'Modern container ships move thousands of TEUs across oceans, forming the backbone of international logistics and commerce.',
-    imageUrl: pexels(1118873),
-    category: 'ships',
-    region: 'global',
-    specifications: [
-      { label: 'Capacity', value: '20,000+ TEU' },
-      { label: 'Length', value: '400 m class' },
-      { label: 'Propulsion', value: 'Two-stroke diesel' },
-      { label: 'Crew', value: '~20–25 officers and crew' },
-    ],
-    facts: [
-      {
-        id: 'f1',
-        title: 'Ever Given incident',
-        description: '2021 Suez Canal blockage highlighted global supply chain dependence.',
-      },
-    ],
-    timeline: [
-      { year: 1956, title: 'Containerization', description: 'Malcom McLean revolutionizes shipping.' },
-    ],
-    tags: ['ship', 'marine', 'logistics'],
+    tags: ['tripod', 'peak-design', 'travel', 'carbon-fiber', 'compact'],
   },
 ];
 
 const rawContentItems: ContentItem[] = [
   ...coreItems,
-  ...vehicleItems,
-  ...engineItems,
-  ...partItems,
+  ...cameraItems,
+  ...lensItems,
+  ...lightingItems,
+  ...accessoryItems,
 ];
 
 export const contentItems: ContentItem[] = applyItemImages(rawContentItems);
 
 export const browseCategories: BrowseCategory[] = [
-  { id: 'cat-cars', label: 'Cars', icon: 'car-sport', type: 'vehicle', filterValue: 'cars' },
-  { id: 'cat-suvs', label: 'SUVs', icon: 'car', type: 'vehicle', filterValue: 'suvs' },
-  { id: 'cat-trucks', label: 'Trucks', icon: 'bus', type: 'vehicle', filterValue: 'trucks' },
-  { id: 'cat-motorcycles', label: 'Motorcycles', icon: 'bicycle', type: 'vehicle', filterValue: 'motorcycles' },
-  { id: 'cat-trains', label: 'Trains', icon: 'train', type: 'vehicle', filterValue: 'trains' },
-  { id: 'cat-aircraft', label: 'Aircraft', icon: 'airplane', type: 'vehicle', filterValue: 'aircraft' },
-  { id: 'cat-ships', label: 'Ships', icon: 'boat', type: 'vehicle', filterValue: 'ships' },
-  { id: 'cat-electric', label: 'Electric', icon: 'flash', type: 'vehicle', filterValue: 'electric' },
-  { id: 'eng-gasoline', label: 'Gasoline', icon: 'flame', type: 'engine', filterValue: 'gasoline' },
-  { id: 'eng-diesel', label: 'Diesel', icon: 'water', type: 'engine', filterValue: 'diesel' },
-  { id: 'eng-turbo', label: 'Turbocharged', icon: 'speedometer', type: 'engine', filterValue: 'turbocharged' },
-  { id: 'eng-rotary', label: 'Rotary', icon: 'sync', type: 'engine', filterValue: 'rotary' },
-  { id: 'eng-jet', label: 'Jet Engines', icon: 'rocket', type: 'engine', filterValue: 'jet' },
-  { id: 'reg-europe', label: 'Europe', icon: 'globe', type: 'region', filterValue: 'europe' },
-  { id: 'reg-asia', label: 'Asia', icon: 'globe', type: 'region', filterValue: 'asia' },
-  { id: 'reg-americas', label: 'Americas', icon: 'globe', type: 'region', filterValue: 'americas' },
-  { id: 'cat-military', label: 'Military', icon: 'shield', type: 'vehicle', filterValue: 'military' },
-  { id: 'cat-hybrid', label: 'Hybrid', icon: 'leaf', type: 'vehicle', filterValue: 'hybrid' },
-  { id: 'cat-buses', label: 'Buses', icon: 'bus', type: 'vehicle', filterValue: 'buses' },
-  { id: 'cat-parts', label: 'Components', icon: 'cog', type: 'part', filterValue: 'all' },
-  { id: 'eng-electric', label: 'Electric Motors', icon: 'flash', type: 'engine', filterValue: 'electric' },
-  { id: 'eng-hybrid', label: 'Hybrid Systems', icon: 'git-merge', type: 'engine', filterValue: 'hybrid' },
-  { id: 'eng-steam', label: 'Steam', icon: 'cloud', type: 'engine', filterValue: 'steam' },
+  // Cameras
+  { id: 'cat-mirrorless', label: 'Mirrorless', icon: 'camera', type: 'camera', filterValue: 'mirrorless' },
+  { id: 'cat-dslr', label: 'DSLR', icon: 'camera', type: 'camera', filterValue: 'dslr' },
+  { id: 'cat-compact', label: 'Compact', icon: 'camera', type: 'camera', filterValue: 'compact' },
+  { id: 'cat-medium-format', label: 'Medium Format', icon: 'camera', type: 'camera', filterValue: 'medium-format' },
+  { id: 'cat-film', label: 'Film', icon: 'camera', type: 'camera', filterValue: 'film' },
+  { id: 'cat-drone', label: 'Drone', icon: 'airplane', type: 'camera', filterValue: 'drone' },
+  { id: 'cat-action', label: 'Action', icon: 'videocam', type: 'camera', filterValue: 'action' },
+  // Lenses
+  { id: 'cat-prime', label: 'Prime Lenses', icon: 'eye', type: 'lens', filterValue: 'prime' },
+  { id: 'cat-zoom', label: 'Zoom Lenses', icon: 'resize', type: 'lens', filterValue: 'zoom' },
+  { id: 'cat-wide-angle', label: 'Wide Angle', icon: 'expand', type: 'lens', filterValue: 'wide-angle' },
+  { id: 'cat-telephoto', label: 'Telephoto', icon: 'telescope', type: 'lens', filterValue: 'telephoto' },
+  { id: 'cat-macro', label: 'Macro', icon: 'bug', type: 'lens', filterValue: 'macro' },
+  // Lighting
+  { id: 'cat-strobe', label: 'Strobes', icon: 'flash', type: 'lighting', filterValue: 'strobe' },
+  { id: 'cat-continuous', label: 'Continuous', icon: 'bulb', type: 'lighting', filterValue: 'continuous' },
+  { id: 'cat-speedlight', label: 'Speedlights', icon: 'flash', type: 'lighting', filterValue: 'speedlight' },
+  { id: 'cat-led-panel', label: 'LED Panels', icon: 'grid', type: 'lighting', filterValue: 'led-panel' },
+  { id: 'cat-reflector', label: 'Reflectors', icon: 'sunny', type: 'lighting', filterValue: 'reflector' },
+  // Accessories
+  { id: 'cat-tripod', label: 'Tripods', icon: 'podium', type: 'accessory', filterValue: 'tripod' },
+  { id: 'cat-bag', label: 'Bags', icon: 'briefcase', type: 'accessory', filterValue: 'bag' },
+  { id: 'cat-gimbal', label: 'Gimbals', icon: 'videocam', type: 'accessory', filterValue: 'gimbal' },
+  { id: 'cat-filter', label: 'Filters', icon: 'layers', type: 'accessory', filterValue: 'filter' },
+  { id: 'cat-monitor', label: 'Monitors', icon: 'desktop', type: 'accessory', filterValue: 'monitor' },
+  { id: 'cat-microphone', label: 'Microphones', icon: 'mic', type: 'accessory', filterValue: 'microphone' },
+  { id: 'cat-memory-card', label: 'Memory Cards', icon: 'save', type: 'accessory', filterValue: 'memory-card' },
+  // Brands
+  { id: 'brand-sony', label: 'Sony', icon: 'logo-sony', type: 'region', filterValue: 'Sony' },
+  { id: 'brand-canon', label: 'Canon', icon: 'logo-canon', type: 'region', filterValue: 'Canon' },
+  { id: 'brand-nikon', label: 'Nikon', icon: 'logo-nikon', type: 'region', filterValue: 'Nikon' },
+  { id: 'brand-fujifilm', label: 'Fujifilm', icon: 'logo-fujifilm', type: 'region', filterValue: 'Fujifilm' },
 ];
 
 export type HomeSection = {
@@ -352,10 +248,11 @@ export type HomeSection = {
 };
 
 export const homeSections: HomeSection[] = [
-  { id: 'featured', title: 'Featured picks', featured: true },
-  { id: 'vehicles', title: 'Vehicles', type: 'vehicle' },
-  { id: 'engines', title: 'Engines', type: 'engine' },
-  { id: 'parts', title: 'Components & parts', type: 'part' },
+  { id: 'featured', title: 'Featured gear', featured: true },
+  { id: 'cameras', title: 'Cameras', type: 'camera' },
+  { id: 'lenses', title: 'Lenses', type: 'lens' },
+  { id: 'lighting', title: 'Lighting', type: 'lighting' },
+  { id: 'accessories', title: 'Accessories', type: 'accessory' },
 ];
 
 export function getContentById(id: string): ContentItem | undefined {
@@ -387,12 +284,14 @@ export function filterContent(options: {
   category?: string;
   type?: ContentType;
   region?: string;
+  brand?: string;
   featured?: boolean;
 }): ContentItem[] {
   return contentItems.filter((item) => {
     if (options.featured && !item.featured) return false;
     if (options.type && item.type !== options.type) return false;
     if (options.region && item.region !== options.region) return false;
+    if (options.brand && item.brand !== options.brand) return false;
     if (options.category && item.category !== options.category) return false;
     return true;
   });
@@ -435,7 +334,7 @@ export function getRelatedContent(item: ContentItem, limit = 6): ContentItem[] {
   return result;
 }
 
-export function getRandomTrivia(): { item: ContentItem; trivia: Trivia } | null {
+export function getRandomTrivia(): { item: ContentItem; trivia: NonNullable<ContentItem['trivia']> } | null {
   const withTrivia = contentItems.filter((i) => i.trivia);
   if (!withTrivia.length) return null;
   const item = withTrivia[Math.floor(Math.random() * withTrivia.length)];
@@ -444,9 +343,10 @@ export function getRandomTrivia(): { item: ContentItem; trivia: Trivia } | null 
 
 export function getExploreStats() {
   return [
-    { id: 'vehicles', label: 'Vehicles', icon: 'car-sport' as const, type: 'vehicle' as ContentType },
-    { id: 'engines', label: 'Engines', icon: 'flash' as const, type: 'engine' as ContentType },
-    { id: 'parts', label: 'Parts', icon: 'cog' as const, type: 'part' as ContentType },
+    { id: 'cameras', label: 'Cameras', icon: 'camera' as const, type: 'camera' as ContentType },
+    { id: 'lenses', label: 'Lenses', icon: 'eye' as const, type: 'lens' as ContentType },
+    { id: 'lighting', label: 'Lighting', icon: 'flash' as const, type: 'lighting' as ContentType },
+    { id: 'accessories', label: 'Accessories', icon: 'briefcase' as const, type: 'accessory' as ContentType },
   ].map((s) => ({
     ...s,
     count: filterContent({ type: s.type }).length,

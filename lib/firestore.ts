@@ -1,10 +1,16 @@
 import { firebaseConfig, isFirebaseConfigured } from '@/config/firebase';
 import {
   ActiveSession,
+  Chat,
+  ChatParticipantDetails,
+  ChatType,
   ConnectedAccount,
   NotificationPreferences,
+  PollData,
+  PollOption,
   ProfileUpdatePayload,
   UserProfile,
+  UserSearchResult
 } from '@/types';
 import { initializeApp } from 'firebase/app';
 import {
@@ -24,6 +30,7 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
+import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 
 let firestoreInstance: Firestore | null = null;
 
@@ -42,6 +49,7 @@ export const COLLECTIONS = {
   favorites: 'favorites',
   progress: 'progress',
   content: 'content',
+  chats: 'chats',
 } as const;
 
 /** Default notification preferences */
@@ -529,4 +537,400 @@ export async function getContentByType(type: string): Promise<DocumentData[]> {
   const q = query(contentRef, where('type', '==', type));
   const snap = await getDocs(q);
   return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+}
+
+// ─── Chat & Messaging Functions ──────────────────────────────────
+
+/**
+ * Search for users by display name or email
+ */
+export async function searchUsers(searchTerm: string): Promise<UserSearchResult[]> {
+  const db = getFirestoreDb();
+  if (!db) return [];
+
+  const term = searchTerm.toLowerCase().trim();
+  if (!term) return [];
+
+  const usersRef = collection(db, COLLECTIONS.users);
+
+  // Search by display name
+  const nameQuery = query(usersRef, where('displayName', '>=', term), where('displayName', '<=', term + '\uf8ff'));
+  const nameSnap = await getDocs(nameQuery);
+
+  // Search by email
+  const emailQuery = query(usersRef, where('email', '>=', term), where('email', '<=', term + '\uf8ff'));
+  const emailSnap = await getDocs(emailQuery);
+
+  // Merge results and deduplicate
+  const results: Map<string, UserSearchResult> = new Map();
+
+  nameSnap.docs.forEach((d) => {
+    const data = d.data();
+    results.set(d.id, {
+      uid: d.id,
+      displayName: data.displayName || '',
+      email: data.email || '',
+      photoURL: data.photoURL,
+    });
+  });
+
+  emailSnap.docs.forEach((d) => {
+    const data = d.data();
+    results.set(d.id, {
+      uid: d.id,
+      displayName: data.displayName || '',
+      email: data.email || '',
+      photoURL: data.photoURL,
+    });
+  });
+
+  return Array.from(results.values());
+}
+
+/**
+ * Get or create a direct chat between two users
+ */
+export async function getOrCreateDirectChat(
+  currentUid: string,
+  otherUid: string,
+  otherDetails: ChatParticipantDetails,
+  currentDetails: ChatParticipantDetails,
+): Promise<string> {
+  const db = getFirestoreDb();
+  if (!db) throw new Error('Firestore not configured');
+
+  // Check if a direct chat already exists between these two users
+  const chatsRef = collection(db, COLLECTIONS.chats);
+  const q = query(
+    chatsRef,
+    where('type', '==', 'direct' as ChatType),
+    where('participants', 'array-contains', currentUid),
+  );
+  const snap = await getDocs(q);
+
+  for (const docSnap of snap.docs) {
+    const data = docSnap.data();
+    if (data.participants?.includes(otherUid)) {
+      return docSnap.id;
+    }
+  }
+
+  // Create new direct chat
+  const chatRef = doc(chatsRef);
+  const now = Date.now();
+  const chatName = [currentDetails.displayName, otherDetails.displayName]
+    .filter(Boolean)
+    .join(' & ') || 'Chat';
+
+  // Clean participant details to remove undefined values (Firestore rejects undefined)
+  const cleanCurrentDetails = removeUndefinedValues(currentDetails as unknown as Record<string, unknown>);
+  const cleanOtherDetails = removeUndefinedValues(otherDetails as unknown as Record<string, unknown>);
+
+  await setDoc(chatRef, {
+    type: 'direct' as ChatType,
+    name: chatName,
+    participants: [currentUid, otherUid],
+    participantDetails: [cleanCurrentDetails, cleanOtherDetails],
+    unreadCount: {
+      [currentUid]: 0,
+      [otherUid]: 0,
+    },
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  return chatRef.id;
+}
+
+/**
+ * Create a group chat
+ */
+export async function createGroupChat(
+  creatorUid: string,
+  name: string,
+  participantUids: string[],
+  participantDetails: ChatParticipantDetails[],
+): Promise<string> {
+  const db = getFirestoreDb();
+  if (!db) throw new Error('Firestore not configured');
+
+  const chatRef = doc(collection(db, COLLECTIONS.chats));
+  const now = Date.now();
+
+  // Ensure creator is in participants
+  const participants = participantUids.includes(creatorUid)
+    ? participantUids
+    : [creatorUid, ...participantUids];
+
+  // Clean participant details to remove undefined values
+  const cleanDetails = participantDetails.map((d) =>
+    removeUndefinedValues(d as unknown as Record<string, unknown>),
+  );
+
+  // Initialize unread count for all participants
+  const unreadCount: Record<string, number> = {};
+  participants.forEach((uid) => {
+    unreadCount[uid] = 0;
+  });
+
+  await setDoc(chatRef, {
+    type: 'group' as ChatType,
+    name,
+    participants,
+    participantDetails: cleanDetails,
+    unreadCount,
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  return chatRef.id;
+}
+
+/**
+ * Get a single chat by ID
+ */
+export async function getChat(chatId: string): Promise<Chat | null> {
+  const db = getFirestoreDb();
+  if (!db) return null;
+
+  const chatRef = doc(db, COLLECTIONS.chats, chatId);
+  const snap = await getDoc(chatRef);
+  if (!snap.exists()) return null;
+
+  return { id: snap.id, ...snap.data() } as Chat;
+}
+
+/**
+ * Send a message in a chat
+ */
+export async function sendMessage(chatId: string, senderUid: string, text: string): Promise<void> {
+  const db = getFirestoreDb();
+  if (!db) throw new Error('Firestore not configured');
+
+  const messageRef = doc(collection(db, `${COLLECTIONS.chats}/${chatId}/messages`));
+  const now = Date.now();
+
+  await setDoc(messageRef, {
+    senderUid,
+    text: text.trim(),
+    timestamp: now,
+    readBy: [senderUid],
+    type: 'text',
+  });
+
+  // Update chat's lastMessage and updatedAt
+  const chatRef = doc(db, COLLECTIONS.chats, chatId);
+  await updateDoc(chatRef, {
+    lastMessage: {
+      text: text.trim(),
+      senderUid,
+      timestamp: now,
+    },
+    updatedAt: now,
+  });
+}
+
+/**
+ * Upload a chat image to Firebase Storage
+ */
+export async function uploadChatImage(
+  chatId: string,
+  uri: string,
+  onProgress?: (progress: number) => void,
+): Promise<string> {
+  const { getFirebaseStorage } = await import('./firebase');
+  const storage = getFirebaseStorage();
+  if (!storage) throw new Error('Firebase Storage not initialized');
+
+  const filename = `chats/${chatId}/${Date.now()}_${Math.random().toString(36).substring(2, 8)}.jpg`;
+  const storageRef = ref(storage, filename);
+
+  // Fetch the image blob from local URI
+  const response = await fetch(uri);
+  const blob = await response.blob();
+
+  const uploadTask = uploadBytes(storageRef, blob, { contentType: 'image/jpeg' });
+  const snapshot = await uploadTask;
+  const downloadURL = await getDownloadURL(snapshot.ref);
+
+  return downloadURL;
+}
+
+/**
+ * Send a message with an image attachment
+ */
+export async function sendMessageWithImage(
+  chatId: string,
+  senderUid: string,
+  text: string,
+  imageUri: string,
+  onProgress?: (progress: number) => void,
+): Promise<void> {
+  const db = getFirestoreDb();
+  if (!db) throw new Error('Firestore not configured');
+
+  // Upload image first
+  onProgress?.(10);
+  const imageUrl = await uploadChatImage(chatId, imageUri, (p) => {
+    onProgress?.(10 + p * 0.8);
+  });
+  onProgress?.(90);
+
+  const messageRef = doc(collection(db, `${COLLECTIONS.chats}/${chatId}/messages`));
+  const now = Date.now();
+
+  await setDoc(messageRef, {
+    senderUid,
+    text: text.trim(),
+    timestamp: now,
+    readBy: [senderUid],
+    type: 'image',
+    imageUrl,
+  });
+
+  // Update chat's lastMessage
+  const chatRef = doc(db, COLLECTIONS.chats, chatId);
+  const lastMessageText = text.trim() || '📷 Photo';
+  await updateDoc(chatRef, {
+    lastMessage: {
+      text: lastMessageText,
+      senderUid,
+      timestamp: now,
+    },
+    updatedAt: now,
+  });
+
+  onProgress?.(100);
+}
+
+/**
+ * Send a poll message in a group chat
+ */
+export async function sendPoll(
+  chatId: string,
+  senderUid: string,
+  question: string,
+  options: string[],
+): Promise<void> {
+  const db = getFirestoreDb();
+  if (!db) throw new Error('Firestore not configured');
+
+  const pollOptions: PollOption[] = options.map((opt) => ({
+    text: opt.trim(),
+    votes: [],
+  }));
+
+  const pollData: PollData = {
+    question: question.trim(),
+    options: pollOptions,
+    createdBy: senderUid,
+    createdAt: Date.now(),
+    isClosed: false,
+    totalVotes: 0,
+  };
+
+  const messageRef = doc(collection(db, `${COLLECTIONS.chats}/${chatId}/messages`));
+  const now = Date.now();
+
+  await setDoc(messageRef, {
+    senderUid,
+    text: '',
+    timestamp: now,
+    readBy: [senderUid],
+    type: 'poll',
+    poll: pollData,
+  });
+
+  // Update chat's lastMessage
+  const chatRef = doc(db, COLLECTIONS.chats, chatId);
+  await updateDoc(chatRef, {
+    lastMessage: {
+      text: `📊 Poll: ${question.trim()}`,
+      senderUid,
+      timestamp: now,
+    },
+    updatedAt: now,
+  });
+}
+
+/**
+ * Vote on a poll
+ */
+export async function voteOnPoll(
+  chatId: string,
+  messageId: string,
+  voterUid: string,
+  optionIndex: number,
+): Promise<void> {
+  const db = getFirestoreDb();
+  if (!db) throw new Error('Firestore not configured');
+
+  const messageRef = doc(db, `${COLLECTIONS.chats}/${chatId}/messages/${messageId}`);
+  const snap = await getDoc(messageRef);
+
+  if (!snap.exists()) return;
+
+  const data = snap.data();
+  const poll: PollData = data.poll;
+
+  if (!poll || poll.isClosed) return;
+
+  // Check if user already voted
+  const hasVoted = poll.options.some((opt) => opt.votes.includes(voterUid));
+  if (hasVoted) return;
+
+  // Add vote
+  const updatedOptions = poll.options.map((opt, idx) => ({
+    ...opt,
+    votes: idx === optionIndex ? [...opt.votes, voterUid] : opt.votes,
+  }));
+
+  const totalVotes = updatedOptions.reduce((sum, opt) => sum + opt.votes.length, 0);
+
+  await updateDoc(messageRef, {
+    poll: {
+      ...poll,
+      options: updatedOptions,
+      totalVotes,
+    },
+  });
+}
+
+/**
+ * Mark messages as read by current user
+ */
+export async function markMessagesAsRead(chatId: string, readerUid: string): Promise<void> {
+  const db = getFirestoreDb();
+  if (!db) return;
+
+  const messagesRef = collection(db, `${COLLECTIONS.chats}/${chatId}/messages`);
+  const q = query(messagesRef, where('readBy', 'not-in', [[readerUid]]));
+  const snap = await getDocs(q);
+
+  for (const docSnap of snap.docs) {
+    await updateDoc(docSnap.ref, {
+      readBy: arrayUnion(readerUid),
+    });
+  }
+}
+
+/**
+ * Get user's unread message count across all chats
+ */
+export async function getTotalUnreadCount(uid: string): Promise<number> {
+  const db = getFirestoreDb();
+  if (!db) return 0;
+
+  const chatsRef = collection(db, COLLECTIONS.chats);
+  const q = query(chatsRef, where('participants', 'array-contains', uid));
+  const snap = await getDocs(q);
+
+  let total = 0;
+  for (const docSnap of snap.docs) {
+    const data = docSnap.data();
+    const unreadCount = data.unreadCount?.[uid] || 0;
+    total += unreadCount;
+  }
+
+  return total;
 }

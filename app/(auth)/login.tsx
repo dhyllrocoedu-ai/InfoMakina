@@ -8,6 +8,7 @@ import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -64,9 +65,13 @@ export default function LoginScreen() {
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.brand}>
-            <Ionicons name="car-sport" size={48} color={colors.primary} />
-            <Text style={styles.appName}>InfoMakina</Text>
-            <Text style={styles.tagline}>Transportation & engine encyclopedia</Text>
+            <Image
+              source={require('@/public/app_logo.png')}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+            <Text style={styles.appName}>Kairo</Text>
+            <Text style={styles.tagline}>Photography community & gear database</Text>
           </View>
 
           {!firebaseReady && (
@@ -137,7 +142,7 @@ export default function LoginScreen() {
           </Link>
 
           <View style={styles.footer}>
-            <Text style={styles.footerText}>New to InfoMakina?</Text>
+            <Text style={styles.footerText}>New to Kairo?</Text>
             <Link href={routes.register} asChild>
               <Pressable>
                 <Text style={styles.linkText}> Create account</Text>
@@ -155,6 +160,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: { padding: spacing.lg, flexGrow: 1, justifyContent: 'center' },
   brand: { alignItems: 'center', marginBottom: spacing.xl },
+  logo: { width: 80, height: 80 },
   appName: { ...typography.title, color: colors.text, marginTop: spacing.md },
   tagline: { ...typography.caption, color: colors.textSecondary, marginTop: spacing.xs },
   banner: {

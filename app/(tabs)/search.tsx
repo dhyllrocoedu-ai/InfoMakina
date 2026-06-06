@@ -1,22 +1,23 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/EmptyState';
 import { InfoCard } from '@/components/InfoCard';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SearchInput } from '@/components/SearchInput';
-import { useFavorites } from '@/context/FavoritesContext';
 import { colors, radius, spacing, typography } from '@/constants/theme';
+import { useFavorites } from '@/context/FavoritesContext';
 import { searchContent } from '@/data/content';
-import type { ContentType } from '@/types';
 import { routes } from '@/lib/routes';
+import type { ContentType } from '@/types';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const filters: { label: string; value?: ContentType }[] = [
   { label: 'All' },
-  { label: 'Vehicles', value: 'vehicle' },
-  { label: 'Engines', value: 'engine' },
-  { label: 'Parts', value: 'part' },
+  { label: 'Cameras', value: 'camera' },
+  { label: 'Lenses', value: 'lens' },
+  { label: 'Lighting', value: 'lighting' },
+  { label: 'Accessories', value: 'accessory' },
 ];
 
 export default function SearchScreen() {
@@ -33,7 +34,7 @@ export default function SearchScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScreenHeader title="Search" subtitle="Vehicles, engines, and components" />
+      <ScreenHeader title="Search" subtitle="Cameras, lenses, lighting, and gear" />
       <SearchInput value={query} onChangeText={setQuery} />
 
       <View style={styles.filters}>

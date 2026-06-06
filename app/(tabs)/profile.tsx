@@ -1,3 +1,6 @@
+import { CollectionCard } from '@/components/CollectionCard';
+import { GearItemCard } from '@/components/GearItemCard';
+import { ProfilePostGrid } from '@/components/ProfilePostGrid';
 import { ProfileSection } from '@/components/ProfileSection';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SettingRow } from '@/components/SettingRow';
@@ -5,10 +8,17 @@ import { colors, radius, spacing, typography } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
 import { useUserProfile } from '@/context/UserProfileContext';
 import { routes } from '@/lib/routes';
+import {
+  subscribeToGearProfile,
+  subscribeToUserCollections,
+  subscribeToUserPosts,
+  toggleLikeCollection,
+} from '@/lib/social';
+import type { Collection, GearProfile, Post } from '@/types/social';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -58,6 +68,33 @@ export default function ProfileScreen() {
     connectAccount,
   } = useUserProfile();
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [userPosts, setUserPosts] = useState<Post[]>([]);
+  const [userCollections, setUserCollections] = useState<Collection[]>([]);
+  const [gearProfile, setGearProfile] = useState<GearProfile | null>(null);
+  const [activeTab, setActiveTab] = useState<'posts' | 'collections' | 'gear' | 'saved'>('posts');
+
+  // Subscribe to user's posts, collections, and gear
+  useEffect(() => {
+    if (!user?.uid || !firebaseReady) return;
+
+    const unsubPosts = subscribeToUserPosts(user.uid, (posts) => {
+      setUserPosts(posts);
+    });
+
+    const unsubCollections = subscribeToUserCollections(user.uid, (collections) => {
+      setUserCollections(collections);
+    });
+
+    const unsubGear = subscribeToGearProfile(user.uid, (profile) => {
+      setGearProfile(profile);
+    });
+
+    return () => {
+      unsubPosts();
+      unsubCollections();
+      unsubGear();
+    };
+  }, [user?.uid, firebaseReady]);
 
   async function handlePickPhoto() {
     if (!user) return;
@@ -248,6 +285,14 @@ export default function ProfileScreen() {
             ) : null}
           </View>
 
+          {/* Stats */}
+          <View style={styles.statsContainer}>
+            <View style={styles.statItem}>
+              <Text style={styles.statNumber}>{userPosts.length}</Text>
+              <Text style={styles.statLabel}>Posts</Text>
+            </View>
+          </View>
+
           <Pressable
             style={styles.editProfileButton}
             onPress={() => router.push('/(tabs)/edit-profile' as any)}
@@ -265,14 +310,162 @@ export default function ProfileScreen() {
 
         {user && (
           <>
+            {/* ─── Profile Tabs ────────────────────────────────────── */}
+            <View style={styles.tabBar}>
+              <Pressable
+                style={[styles.tab, activeTab === 'posts' && styles.tabActive]}
+                onPress={() => setActiveTab('posts')}
+              >
+                <Ionicons
+                  name="grid"
+                  size={20}
+                  color={activeTab === 'posts' ? colors.primary : colors.textMuted}
+                />
+              </Pressable>
+              <Pressable
+                style={[styles.tab, activeTab === 'collections' && styles.tabActive]}
+                onPress={() => setActiveTab('collections')}
+              >
+                <Ionicons
+                  name="albums"
+                  size={20}
+                  color={activeTab === 'collections' ? colors.primary : colors.textMuted}
+                />
+              </Pressable>
+              <Pressable
+                style={[styles.tab, activeTab === 'gear' && styles.tabActive]}
+                onPress={() => setActiveTab('gear')}
+              >
+                <Ionicons
+                  name="camera"
+                  size={20}
+                  color={activeTab === 'gear' ? colors.primary : colors.textMuted}
+                />
+              </Pressable>
+              <Pressable
+                style={[styles.tab, activeTab === 'saved' && styles.tabActive]}
+                onPress={() => setActiveTab('saved')}
+              >
+                <Ionicons
+                  name="bookmark"
+                  size={20}
+                  color={activeTab === 'saved' ? colors.primary : colors.textMuted}
+                />
+              </Pressable>
+            </View>
+
+            {/* ─── Tab Content ─────────────────────────────────────── */}
+            {activeTab === 'posts' && <ProfilePostGrid posts={userPosts} />}
+
+            {activeTab === 'collections' && (
+              <View style={styles.tabContent}>
+                {userCollections.length === 0 ? (
+                  <View style={styles.emptyState}>
+                    <Ionicons name="albums-outline" size={48} color={colors.textMuted} />
+                    <Text style={styles.emptyStateText}>No collections yet</Text>
+                    <Text style={styles.emptyStateSubtext}>
+                      Create collections to organize your best shots
+                    </Text>
+                  </View>
+                ) : (
+                  userCollections.map((col) => (
+                    <CollectionCard
+                      key={col.id}
+                      collection={col}
+                      isLiked={col.likedBy.includes(user?.uid || '')}
+                      onLike={() => toggleLikeCollection(col.id, user?.uid || '')}
+                      onPress={() => router.push(`/collection/${col.id}` as any)}
+                    />
+                  ))
+                )}
+              </View>
+            )}
+
+            {activeTab === 'gear' && (
+              <View style={styles.tabContent}>
+                {/* Gear Profile Header */}
+                {gearProfile && (
+                  <View style={styles.gearHeader}>
+                    <View style={styles.gearInfo}>
+                      {gearProfile.shootingStyle && (
+                        <View style={styles.gearTag}>
+                          <Ionicons name="camera" size={12} color={colors.accent} />
+                          <Text style={styles.gearTagText}>{gearProfile.shootingStyle}</Text>
+                        </View>
+                      )}
+                      {gearProfile.experienceLevel && (
+                        <View style={styles.gearTag}>
+                          <Ionicons name="star" size={12} color={colors.warning} />
+                          <Text style={styles.gearTagText}>
+                            {gearProfile.experienceLevel.charAt(0).toUpperCase() +
+                              gearProfile.experienceLevel.slice(1)}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+                  </View>
+                )}
+
+                {/* Gear Items */}
+                {!gearProfile || gearProfile.items.length === 0 ? (
+                  <View style={styles.emptyState}>
+                    <Ionicons name="camera-outline" size={48} color={colors.textMuted} />
+                    <Text style={styles.emptyStateText}>No gear listed</Text>
+                    <Text style={styles.emptyStateSubtext}>
+                      Share your camera kit with the community
+                    </Text>
+                    <Pressable
+                      style={styles.addGearButton}
+                      onPress={() => router.push('/gear/edit' as any)}
+                    >
+                      <Ionicons name="add" size={18} color="#FFF" />
+                      <Text style={styles.addGearButtonText}>Add Gear</Text>
+                    </Pressable>
+                  </View>
+                ) : (
+                  <>
+                    {gearProfile.items.map((item) => (
+                      <GearItemCard
+                        key={item.id}
+                        item={item}
+                        onPress={() => {
+                          if (item.contentItemId) {
+                            router.push(routes.detail(item.contentItemId));
+                          }
+                        }}
+                      />
+                    ))}
+                    <Pressable
+                      style={styles.addGearButtonSmall}
+                      onPress={() => router.push('/gear/edit' as any)}
+                    >
+                      <Ionicons name="add-circle-outline" size={20} color={colors.accent} />
+                      <Text style={styles.addGearButtonSmallText}>Add more gear</Text>
+                    </Pressable>
+                  </>
+                )}
+              </View>
+            )}
+
+            {activeTab === 'saved' && (
+              <View style={styles.savedEmpty}>
+                <Ionicons name="bookmark-outline" size={48} color={colors.textMuted} />
+                <Text style={styles.savedEmptyText}>Saved posts will appear here</Text>
+              </View>
+            )}
+
+            {/* ─── Separator ──────────────────────────────────────── */}
+            <View style={styles.separator} />
+
             {/* ─── 2. Contact & Account Credentials ─────────────── */}
             <ProfileSection title="Contact & Security" icon="shield-checkmark">
               <SettingRow
                 label="Email"
-                description={profile?.emailVerified ? 'Verified' : 'Pending verification'}
+                statusText={profile?.emailVerified ? 'Verified' : 'Pending Verification'}
+                statusColor={profile?.emailVerified ? colors.success : colors.warning}
+                subtitle={user.email || ''}
                 icon="mail"
                 iconColor={profile?.emailVerified ? colors.success : colors.warning}
-                value={user.email || ''}
                 badge={profile?.emailVerified ? 'Verified' : 'Pending'}
                 badgeColor={profile?.emailVerified ? colors.success : colors.warning}
                 showChevron={!profile?.emailVerified}
@@ -282,21 +475,6 @@ export default function ProfileScreen() {
                     : () => router.push('/(auth)/verify-email' as any)
                 }
                 isFirst
-              />
-              <SettingRow
-                label="Phone"
-                description={
-                  profile?.phone
-                    ? profile.phoneVerified
-                      ? 'Verified'
-                      : 'Pending verification'
-                    : 'Not linked'
-                }
-                icon="call"
-                iconColor={profile?.phone ? colors.accent : colors.textMuted}
-                value={profile?.phone || 'Add phone'}
-                showChevron
-                onPress={() => {}}
               />
               <SettingRow
                 label="Change Password"
@@ -548,7 +726,7 @@ export default function ProfileScreen() {
         )}
 
         <View style={styles.footer}>
-          <Text style={styles.footerText}>InfoMakina v1.0</Text>
+          <Text style={styles.footerText}>Kairo v1.0</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -665,6 +843,148 @@ const styles = StyleSheet.create({
     borderColor: colors.primary + '30',
   },
   logoutText: { color: colors.primary, fontWeight: '600', fontSize: 16 },
+
+  // Stats
+  statsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: spacing.xl * 2,
+    marginTop: spacing.md,
+  },
+  statItem: {
+    alignItems: 'center',
+  },
+  statNumber: {
+    ...typography.heading,
+    color: colors.text,
+    fontSize: 20,
+  },
+  statLabel: {
+    ...typography.caption,
+    color: colors.textMuted,
+    marginTop: 2,
+  },
+
+  // Tab Bar
+  tabBar: {
+    flexDirection: 'row',
+    marginHorizontal: spacing.md,
+    marginTop: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    padding: spacing.xs,
+    gap: spacing.xs,
+  },
+  tab: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    borderRadius: radius.sm,
+  },
+  tabActive: {
+    backgroundColor: colors.surfaceElevated,
+  },
+
+  // Tab Content
+  tabContent: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+  },
+
+  // Empty State
+  emptyState: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.xl * 3,
+  },
+  emptyStateText: {
+    ...typography.subheading,
+    color: colors.text,
+    marginTop: spacing.md,
+  },
+  emptyStateSubtext: {
+    ...typography.caption,
+    color: colors.textMuted,
+    marginTop: spacing.xs,
+    textAlign: 'center',
+    paddingHorizontal: spacing.xl,
+  },
+
+  // Gear Profile
+  gearHeader: {
+    marginBottom: spacing.md,
+  },
+  gearInfo: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    flexWrap: 'wrap',
+  },
+  gearTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.surfaceElevated,
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  gearTagText: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    fontSize: 12,
+  },
+
+  // Add Gear Buttons
+  addGearButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    backgroundColor: colors.accent,
+    borderRadius: radius.full,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    marginTop: spacing.lg,
+  },
+  addGearButtonText: {
+    color: '#FFF',
+    fontWeight: '600',
+    fontSize: 14,
+  },
+  addGearButtonSmall: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.md,
+  },
+  addGearButtonSmallText: {
+    color: colors.accent,
+    fontWeight: '600',
+    fontSize: 14,
+  },
+
+  // Saved Empty State
+  savedEmpty: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.xl * 3,
+  },
+  savedEmptyText: {
+    ...typography.caption,
+    color: colors.textMuted,
+    marginTop: spacing.sm,
+  },
+
+  // Separator
+  separator: {
+    height: 1,
+    backgroundColor: colors.border,
+    marginHorizontal: spacing.md,
+    marginTop: spacing.lg,
+  },
 
   // Footer
   footer: {

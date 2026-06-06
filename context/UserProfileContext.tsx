@@ -65,13 +65,28 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
     try {
       const data = await getUserProfile(user.uid);
       if (data) {
-        setProfile(data);
+        // Sync emailVerified from Firebase Auth if Firestore says unverified
+        // but Firebase Auth says verified
+        const firebaseEmailVerified = user.emailVerified ?? false;
+        if (firebaseEmailVerified && !data.emailVerified) {
+          // Update Firestore to match Firebase Auth
+          const updatedProfile = { ...data, emailVerified: true, verificationStatus: 'verified' as const, updatedAt: Date.now() };
+          setProfile(updatedProfile);
+          await saveFullUserProfile(user.uid, updatedProfile);
+        } else {
+          setProfile(data);
+        }
       } else {
         // First time user — create profile from auth data
         const newProfile = createDefaultProfile(
           user.email || '',
           user.displayName || '',
         );
+        // Sync emailVerified from Firebase Auth
+        newProfile.emailVerified = user.emailVerified ?? false;
+        if (newProfile.emailVerified) {
+          newProfile.verificationStatus = 'verified';
+        }
         // Detect Google connection
         if (user.providerData.some((p) => p.providerId === 'google.com')) {
           newProfile.connectedAccounts = [{
@@ -89,7 +104,7 @@ export function UserProfileProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, [user?.uid, user?.displayName, user?.email, user?.providerData]);
+  }, [user?.uid, user?.displayName, user?.email, user?.emailVerified, user?.providerData]);
 
   useEffect(() => {
     loadProfile();

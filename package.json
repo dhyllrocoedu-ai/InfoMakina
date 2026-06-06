@@ -1,7 +1,8 @@
 {
-  "name": "infomekanik",
+  "name": "kairo",
   "main": "expo-router/entry",
   "version": "1.0.0",
+  "description": "Kairo — A creative social platform for photographers and cinematographers",
   "scripts": {
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",

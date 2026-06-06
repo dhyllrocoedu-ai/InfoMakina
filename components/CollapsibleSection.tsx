@@ -1,11 +1,10 @@
+import { colors, radius, spacing, typography } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { ReactNode, useState } from 'react';
-import { LayoutAnimation, Platform, Pressable, StyleSheet, Text, UIManager, View } from 'react-native';
-import { colors, radius, spacing, typography } from '@/constants/theme';
+import { LayoutAnimation, Pressable, StyleSheet, Text, View } from 'react-native';
 
-if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
-}
+// Note: setLayoutAnimationEnabledExperimental is a no-op in React Native New Architecture
+// LayoutAnimation works by default in the new architecture
 
 type CollapsibleSectionProps = {
   title: string;

@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 type SettingRowProps = {
   label: string;
   description?: string;
+  subtitle?: string;
   icon?: keyof typeof Ionicons.glyphMap;
   iconColor?: string;
   value?: string;
@@ -18,11 +19,14 @@ type SettingRowProps = {
   isLast?: boolean;
   badge?: string;
   badgeColor?: string;
+  statusText?: string;
+  statusColor?: string;
 };
 
 export function SettingRow({
   label,
   description,
+  subtitle,
   icon,
   iconColor = colors.textMuted,
   value,
@@ -36,6 +40,8 @@ export function SettingRow({
   isLast = false,
   badge,
   badgeColor = colors.primary,
+  statusText,
+  statusColor,
 }: SettingRowProps) {
   const borderColor = destructive ? colors.primary : colors.border;
   const labelColor = destructive ? colors.primary : colors.text;
@@ -55,15 +61,27 @@ export function SettingRow({
         </View>
       )}
       <View style={styles.textContainer}>
-        <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
+        <View style={styles.labelRow}>
+          <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
+          {statusText && (
+            <Text style={[styles.inlineStatus, { color: statusColor || colors.textMuted }]}>
+              {'  —  '}{statusText}
+            </Text>
+          )}
+        </View>
+        {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
         {description && <Text style={styles.description}>{description}</Text>}
       </View>
+      {value && !showToggle && (
+        <Text style={styles.value} numberOfLines={1} ellipsizeMode="tail">
+          {value}
+        </Text>
+      )}
       {badge && (
         <View style={[styles.badge, { backgroundColor: badgeColor }]}>
           <Text style={styles.badgeText}>{badge}</Text>
         </View>
       )}
-      {value && !showToggle && <Text style={styles.value}>{value}</Text>}
       {showToggle && (
         <Switch
           value={toggleValue}
@@ -123,6 +141,20 @@ const styles = StyleSheet.create({
     ...typography.body,
     fontSize: 15,
   },
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  inlineStatus: {
+    ...typography.caption,
+    fontSize: 12,
+  },
+  subtitle: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    marginTop: 4,
+    fontSize: 13,
+  },
   description: {
     ...typography.caption,
     color: colors.textMuted,
@@ -132,6 +164,7 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.textSecondary,
     marginRight: spacing.xs,
+    flexShrink: 1,
   },
   toggle: {
     marginLeft: spacing.sm,

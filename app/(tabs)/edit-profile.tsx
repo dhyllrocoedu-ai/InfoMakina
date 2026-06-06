@@ -29,6 +29,7 @@ export default function EditProfileScreen() {
   const [username, setUsername] = useState(profile?.username || '');
   const [firstName, setFirstName] = useState(profile?.firstName || '');
   const [lastName, setLastName] = useState(profile?.lastName || '');
+  const [phone, setPhone] = useState(profile?.phone || '');
   const [bio, setBio] = useState(profile?.bio || '');
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -99,13 +100,25 @@ export default function EditProfileScreen() {
   async function handleSave() {
     if (!user) return;
 
+    // Validate phone if provided
+    if (phone.trim()) {
+      const phoneRegex = /^[\+]?[\d\s\-\(\)]{7,15}$/;
+      if (!phoneRegex.test(phone.trim())) {
+        Alert.alert('Error', 'Please enter a valid phone number.');
+        return;
+      }
+    }
+
     setSaving(true);
     try {
+      // Normalize phone number
+      const normalizedPhone = phone.trim() ? phone.trim().replace(/[\s\-\(\)]/g, '') : '';
       await updateProfile({
         displayName: displayName.trim(),
         username: username.trim().toLowerCase().replace(/[^a-z0-9_.]/g, ''),
         firstName: firstName.trim(),
         lastName: lastName.trim(),
+        phone: normalizedPhone,
         bio: bio.trim(),
       });
       Alert.alert('Success', 'Profile updated successfully.');
@@ -247,6 +260,22 @@ export default function EditProfileScreen() {
               numberOfLines={4}
               textAlignVertical="top"
             />
+          </View>
+
+          {/* Phone Number */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.fieldLabel}>Phone Number</Text>
+            <TextInput
+              style={styles.input}
+              value={phone}
+              onChangeText={setPhone}
+              placeholder="+1 234 567 8900"
+              placeholderTextColor={colors.textMuted}
+              selectionColor={colors.primary}
+              keyboardType="phone-pad"
+              autoComplete="tel"
+            />
+            <Text style={styles.fieldHint}>Used for SMS password recovery</Text>
           </View>
 
           {/* Email (read-only) */}

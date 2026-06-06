@@ -1,13 +1,13 @@
-import { router } from 'expo-router';
-import { FlatList, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/EmptyState';
 import { InfoCard } from '@/components/InfoCard';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { useFavorites } from '@/context/FavoritesContext';
 import { colors, spacing } from '@/constants/theme';
+import { useFavorites } from '@/context/FavoritesContext';
 import { getContentById } from '@/data/content';
 import { routes } from '@/lib/routes';
+import { router } from 'expo-router';
+import { FlatList, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function FavoritesScreen() {
   const { favorites, loading, isFavorite, toggleFavorite } = useFavorites();
@@ -20,7 +20,7 @@ export default function FavoritesScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
         title="Favorites"
-        subtitle="Your saved vehicles, engines, and parts"
+        subtitle="Your saved cameras, lenses, and gear"
       />
 
       {!loading && items.length === 0 ? (

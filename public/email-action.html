@@ -213,46 +213,51 @@
               : 'An error occurred: ' + error.message;
         });
     } else if (mode === 'resetPassword') {
-      // Password Reset - first verify the code
-      auth.verifyPasswordResetCode(actionCode)
-        .then(() => {
-          showElement('reset-form');
-        })
-        .catch(() => {
-          showElement('reset-error');
+      // Password Reset - redirect to in-app reset screen
+      // Try deep link first, fall back to web URL with oobCode
+      const appDeepLink = 'infomakina://(auth)/reset-password?oobCode=' + actionCode;
+      const webFallback = '/(auth)/reset-password?oobCode=' + actionCode;
+
+      // Try to open the app via deep link
+      window.location.href = appDeepLink;
+
+      // If app doesn't open within 2 seconds, show web form as fallback
+      setTimeout(() => {
+        // Show the web-based password reset form as fallback
+        showElement('reset-form');
+
+        // Handle form submission
+        document.getElementById('reset-password-form').addEventListener('submit', function(e) {
+          e.preventDefault();
+          const newPassword = document.getElementById('new-password').value;
+          const confirmPassword = document.getElementById('confirm-password').value;
+          const errorEl = document.getElementById('password-error');
+
+          if (newPassword !== confirmPassword) {
+            errorEl.textContent = 'Passwords do not match.';
+            errorEl.classList.remove('hidden');
+            return;
+          }
+
+          if (newPassword.length < 6) {
+            errorEl.textContent = 'Password must be at least 6 characters.';
+            errorEl.classList.remove('hidden');
+            return;
+          }
+
+          errorEl.classList.add('hidden');
+
+          auth.confirmPasswordReset(actionCode, newPassword)
+            .then(() => {
+              showElement('reset-success');
+            })
+            .catch((error) => {
+              showElement('reset-error');
+              document.getElementById('reset-error-msg').textContent =
+                'Failed to reset password: ' + error.message;
+            });
         });
-
-      // Handle form submission
-      document.getElementById('reset-password-form').addEventListener('submit', function(e) {
-        e.preventDefault();
-        const newPassword = document.getElementById('new-password').value;
-        const confirmPassword = document.getElementById('confirm-password').value;
-        const errorEl = document.getElementById('password-error');
-
-        if (newPassword !== confirmPassword) {
-          errorEl.textContent = 'Passwords do not match.';
-          errorEl.classList.remove('hidden');
-          return;
-        }
-
-        if (newPassword.length < 6) {
-          errorEl.textContent = 'Password must be at least 6 characters.';
-          errorEl.classList.remove('hidden');
-          return;
-        }
-
-        errorEl.classList.add('hidden');
-
-        auth.confirmPasswordReset(actionCode, newPassword)
-          .then(() => {
-            showElement('reset-success');
-          })
-          .catch((error) => {
-            showElement('reset-error');
-            document.getElementById('reset-error-msg').textContent =
-              'Failed to reset password: ' + error.message;
-          });
-      });
+      }, 2000);
     } else {
       showElement('verify-error');
       document.getElementById('verify-error-msg').textContent = 'Unknown action type.';

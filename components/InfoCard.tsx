@@ -15,9 +15,24 @@ type InfoCardProps = {
 };
 
 const typeLabels: Record<ContentItem['type'], string> = {
-  vehicle: 'Vehicle',
-  engine: 'Engine',
-  part: 'Component',
+  camera: 'Camera',
+  lens: 'Lens',
+  lighting: 'Lighting',
+  accessory: 'Accessory',
+};
+
+const typeIcons: Record<ContentItem['type'], keyof typeof Ionicons.glyphMap> = {
+  camera: 'camera',
+  lens: 'aperture',
+  lighting: 'flash',
+  accessory: 'briefcase',
+};
+
+const typeColors: Record<ContentItem['type'], string> = {
+  camera: '#E63946',
+  lens: '#F4A261',
+  lighting: '#E9C46A',
+  accessory: '#2A9D8F',
 };
 
 export function InfoCard({
@@ -56,7 +71,8 @@ export function InfoCard({
         </Pressable>
       )}
       <View style={styles.content}>
-        <View style={styles.badge}>
+        <View style={[styles.badge, { backgroundColor: typeColors[item.type] + 'E6' }]}>
+          <Ionicons name={typeIcons[item.type]} size={10} color="#FFF" />
           <Text style={styles.badgeText}>{typeLabels[item.type]}</Text>
         </View>
         <Text style={styles.title} numberOfLines={compact ? 1 : 2}>
@@ -66,9 +82,16 @@ export function InfoCard({
           {item.subtitle}
         </Text>
         {item.tags[0] ? (
-          <Text style={styles.tagHint} numberOfLines={1}>
-            #{item.tags[0]}
-          </Text>
+          <View style={styles.tagRow}>
+            <Text style={styles.tagHint} numberOfLines={1}>
+              #{item.tags[0]}
+            </Text>
+            {item.tags[1] && (
+              <Text style={styles.tagHint} numberOfLines={1}>
+                #{item.tags[1]}
+              </Text>
+            )}
+          </View>
         ) : null}
       </View>
     </Pressable>
@@ -123,16 +146,21 @@ const styles = StyleSheet.create({
   },
   badge: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radius.sm,
+    paddingVertical: 3,
+    borderRadius: radius.full,
     marginBottom: spacing.xs,
   },
   badgeText: {
     ...typography.label,
-    color: colors.text,
+    color: '#FFF',
     textTransform: 'uppercase',
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   title: {
     ...typography.subheading,
@@ -143,10 +171,15 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginTop: 2,
   },
+  tagRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    marginTop: 4,
+  },
   tagHint: {
     ...typography.label,
     color: colors.accent,
-    marginTop: 4,
     opacity: 0.9,
+    fontSize: 11,
   },
 });

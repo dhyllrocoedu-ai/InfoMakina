@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "InfoMakina",
-    "slug": "infomakina",
+    "name": "Kairo",
+    "slug": "kairo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/app_logo.png",
-    "scheme": "infomekanik",
-    "userInterfaceStyle": "automatic",
+    "scheme": "kairo",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0B0C10",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -32,9 +32,9 @@
           "image": "./assets/images/app_logo.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#0D0F12",
+          "backgroundColor": "#0B0C10",
           "dark": {
-            "backgroundColor": "#0D0F12"
+            "backgroundColor": "#0B0C10"
           }
         }
       ]

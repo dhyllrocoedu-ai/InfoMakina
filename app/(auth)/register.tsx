@@ -8,6 +8,7 @@ import { Link, router } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -22,6 +23,7 @@ export default function RegisterScreen() {
   const { register, signInWithGoogle, firebaseReady } = useAuth();
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
@@ -42,9 +44,17 @@ export default function RegisterScreen() {
       setError('Passwords do not match.');
       return;
     }
+    // Validate phone if provided
+    if (phone.trim()) {
+      const phoneRegex = /^[\+]?[\d\s\-\(\)]{7,15}$/;
+      if (!phoneRegex.test(phone.trim())) {
+        setError('Please enter a valid phone number.');
+        return;
+      }
+    }
     setSubmitting(true);
     try {
-      await register(email, password, displayName);
+      await register(email, password, displayName, phone.trim());
       router.replace(routes.home);
     } catch (e) {
       setError(getAuthErrorMessage(e));
@@ -74,8 +84,12 @@ export default function RegisterScreen() {
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.brand}>
-            <Ionicons name="car-sport" size={48} color={colors.primary} />
-            <Text style={styles.appName}>InfoMakina</Text>
+            <Image
+              source={require('@/public/app_logo.png')}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+            <Text style={styles.appName}>Kairo</Text>
             <Text style={styles.tagline}>Create your account</Text>
           </View>
 
@@ -86,6 +100,14 @@ export default function RegisterScreen() {
             onChangeText={setEmail}
             keyboardType="email-address"
             autoComplete="email"
+          />
+          <AuthTextField
+            label="Phone number (optional)"
+            value={phone}
+            onChangeText={setPhone}
+            keyboardType="phone-pad"
+            autoComplete="tel"
+            placeholder="+1 234 567 8900"
           />
           <AuthTextField
             label="Password"
@@ -154,6 +176,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: { padding: spacing.lg, flexGrow: 1, justifyContent: 'center' },
   brand: { alignItems: 'center', marginBottom: spacing.xl },
+  logo: { width: 80, height: 80 },
   appName: { ...typography.title, color: colors.text, marginTop: spacing.md },
   tagline: { ...typography.caption, color: colors.textSecondary, marginTop: spacing.xs },
   error: { color: colors.primary, marginBottom: spacing.md, ...typography.caption },

@@ -1,16 +1,16 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { CategoryChip } from '@/components/CategoryChip';
 import { EmptyState } from '@/components/EmptyState';
 import { InfoCard } from '@/components/InfoCard';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { useFavorites } from '@/context/FavoritesContext';
 import { colors, spacing } from '@/constants/theme';
+import { useFavorites } from '@/context/FavoritesContext';
 import { browseCategories, filterContent } from '@/data/content';
-import type { ContentType } from '@/types';
 import { routes } from '@/lib/routes';
+import type { ContentType } from '@/types';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function BrowseScreen() {
   const params = useLocalSearchParams<{ category?: string; type?: string }>();
@@ -29,16 +29,10 @@ export default function BrowseScreen() {
     }
 
     if (selected.type === 'region') {
-      return filterContent({ region: selected.filterValue });
-    }
-    if (selected.type === 'engine') {
-      return filterContent({ type: 'engine', category: selected.filterValue });
-    }
-    if (selected.type === 'part') {
-      return filterContent({ type: 'part' });
+      return filterContent({ brand: selected.filterValue });
     }
     return filterContent({
-      type: 'vehicle' as ContentType,
+      type: selected.type as ContentType,
       category: selected.filterValue,
     });
   }, [selected, typeParam]);
@@ -47,7 +41,7 @@ export default function BrowseScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScreenHeader
         title="Browse"
-        subtitle="Categories, brands, regions, and engine types"
+        subtitle="Cameras, lenses, lighting, and accessories"
       />
 
       <FlatList
